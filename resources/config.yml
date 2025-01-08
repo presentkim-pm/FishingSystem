@@ -1,0 +1,40 @@
+# Configuration file for FishingSystem
+# Some of these settings are safe, others can break your server if modified incorrectly
+# New settings/defaults won't appear automatically in this file when upgrading.
+
+# Settings for each fishing stages.
+stages:
+  # Stage in waiting for a fish
+  wait:
+    # Time in ticks min-max [int: ticks]
+    tick:
+      min: 100
+      max: 600
+
+  # Stage in which a fish begins teasing the bait
+  teases:
+    # Time in ticks min-max [int: ticks]
+    tick:
+      min: 40
+      max: 100
+
+    # Distance from the player to the fish min-max [float: blocks]
+    distance:
+      min: 2.0
+      max: 5.0
+
+  # Stage in which a fish bites the bait
+  bites:
+    # Time in ticks min-max [int: ticks]
+    tick:
+      min: 40
+      max: 80
+
+    # Whether to enable auto-retry [boolean]
+    # If true, continue to the wait stage when the player misses the fish.
+    # If false, cancel the fishing process when the player misses the fish.
+    enable-auto-retry: true
+
+# Whether to enable fishing rod damage [boolean]
+# If false, the fishing rod will not be damaged.
+enable-rod-damage: true
