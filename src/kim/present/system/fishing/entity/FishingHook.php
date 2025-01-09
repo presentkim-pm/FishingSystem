@@ -348,7 +348,7 @@ class FishingHook extends Entity{
 
         $this->waterSurface = -1;
         $blockX = (int) $this->location->x;
-        $blockY = (int) ($this->location->y) - 1;
+        $blockY = (int) ($this->location->y - $this->getEyeHeight());
         $blockZ = (int) $this->location->z;
 
         $world = $this->getWorld();
