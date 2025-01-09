@@ -373,7 +373,7 @@ class FishingHook extends Entity{
     }
 
     protected function playSound(
-        int $dX, int $dY, int $dZ,
+        float $dX, float $dY, float $dZ,
         string $soundName, float $volume = 1.0, float $pitch = 1.0
     ) : void{
         $vec = $this->location->add($dX, $dY, $dZ);
