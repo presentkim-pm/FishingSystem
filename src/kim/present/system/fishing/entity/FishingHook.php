@@ -54,8 +54,8 @@ use function time;
 
 class FishingHook extends Entity{
 
-    private const float EYE_HEIGHT = 0.12; // to keep the hook body at the water surface
-    private const float BITES_HEIGHT = self::EYE_HEIGHT + 0.3; // to make the hook sink when the fish bites
+    private const EYE_HEIGHT = 0.12; // to keep the hook body at the water surface
+    private const BITES_HEIGHT = self::EYE_HEIGHT + 0.3; // to make the hook sink when the fish bites
 
     protected FishingSession $session;
 

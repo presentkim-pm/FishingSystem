@@ -24,25 +24,25 @@ namespace kim\present\system\fishing\entity;
 interface FishingStage{
 
     /** @var int Stage in which the hook is stuck */
-    public const int STAGE_STUCK = 0;
+    public const STAGE_STUCK = 0;
 
     /** @var int Stage in settling on the surface of the water */
-    public const int STAGE_SETTLE = 1;
+    public const STAGE_SETTLE = 1;
 
     /** @var int Stage in waiting for a fish */
-    public const int STAGE_WAIT = 2;
+    public const STAGE_WAIT = 2;
 
     /** @var int Stage in which a fish begins teasing the bait */
-    public const int STAGE_TEASES = 3;
+    public const STAGE_TEASES = 3;
 
     /** @var int Stage in which a fish bites the bait */
-    public const int STAGE_BITES = 4;
+    public const STAGE_BITES = 4;
 
     /**
      * @var array<int, float> The map of the bobbing value of the hook by stage
      * @internal The key is the stage, and the value is the bobbing value
      */
-    public const array BOBBING_MAP = [
+    public const BOBBING_MAP = [
         self::STAGE_STUCK => 0,
         self::STAGE_SETTLE => 0,
         self::STAGE_WAIT => -0.02,

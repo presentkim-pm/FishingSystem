@@ -65,7 +65,7 @@ final class FishingSession{
 
         $this->closed = true;
         if(!$this->fishingHook->isFlaggedForDespawn()){
-            $this->fishingHook->onFishingCancel(FishingCancelEvent::CAUSE_BY_SESSIOM_CLOSE);
+            $this->fishingHook->onFishingCancel(FishingCancelEvent::CAUSE_BY_SESSION_CLOSE);
         }
         FishingSystem::getInstance()->closeSession($this->player);
     }

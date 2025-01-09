@@ -26,9 +26,9 @@ use kim\present\system\fishing\session\FishingSession;
 
 final class FishingCancelEvent extends FishingEvent{
 
-    public const int CAUSE_BY_PLAYER = 0;
-    public const int CAUSE_BY_HOOK_ERROR = 1;
-    public const int CAUSE_BY_SESSIOM_CLOSE = 2;
+    public const CAUSE_BY_PLAYER = 0;
+    public const CAUSE_BY_HOOK_ERROR = 1;
+    public const CAUSE_BY_SESSION_CLOSE = 2;
 
     public function __construct(
         FishingSession $session,
