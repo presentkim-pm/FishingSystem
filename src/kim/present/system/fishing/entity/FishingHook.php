@@ -214,8 +214,7 @@ class FishingHook extends Entity{
 
     /** @override to make the entity float to the water surface */
     protected function tryChangeMovement() : void{
-        $this->motion = $this->motion->multiply($this->isInsideOfSolid() ? 0.2 : 1 - $this->drag);
-
+        $this->motion = $this->motion->multiply($this->onGround ? 0.3 : (1 - $this->drag));
         $diffY = $this->getWaterSurfaceY() - ($this->getHookBodyY());
         $this->motion->y += min($this->gravity, abs($diffY)) * ($diffY <=> 0);
     }
