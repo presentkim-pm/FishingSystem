@@ -25,6 +25,21 @@ use kim\present\system\fishing\session\FishingSession;
 
 interface FishingHook{
 
+    /** @var int Stage in which the hook is stuck */
+    public const STAGE_STUCK = 0;
+
+    /** @var int Stage in settling on the surface of the water */
+    public const STAGE_SETTLE = 1;
+
+    /** @var int Stage in waiting for a fish */
+    public const STAGE_WAIT = 2;
+
+    /** @var int Stage in which a fish begins teasing the bait */
+    public const STAGE_TEASES = 3;
+
+    /** @var int Stage in which a fish bites the bait */
+    public const STAGE_BITES = 4;
+
     /** @return FishingSession The fishing session */
     public function getSession() : FishingSession;
 

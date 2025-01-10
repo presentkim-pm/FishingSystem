@@ -60,7 +60,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
     protected FishingSession $session;
     protected bool $hookClosed = false;
 
-    protected int $stage = FishingStage::STAGE_SETTLE;
+    protected int $stage = FishingHook::STAGE_SETTLE;
 
     protected int $stageTicks = 0;
     protected int $maxStageTicks = 200; // Settle stage max ticks is 10 seconds
@@ -147,7 +147,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
             $this->stageTicks++;
 
             switch($this->stage){
-                case FishingStage::STAGE_SETTLE:
+                case FishingHook::STAGE_SETTLE:
                     if(abs($this->motion->y) >= 0.1){
                         // Reset for stuck check
                         $this->stageTicks = 0;
@@ -156,22 +156,22 @@ class DefaultFishingHook extends Entity implements FishingHook{
 
                     if($this->isStageTicksExceeded()){
                         // Changes to stuck stage if barely motion for 10 seconds
-                        $this->setStage(FishingStage::STAGE_STUCK);
+                        $this->setStage(FishingHook::STAGE_STUCK);
                     }elseif(abs($this->getDistanceFromSurface()) < 0.1){
                         // Changes to wait stage if the hook is settled on the water surface
-                        $this->setStage(FishingStage::STAGE_WAIT);
+                        $this->setStage(FishingHook::STAGE_WAIT);
                     }
                     break;
 
-                case FishingStage::STAGE_WAIT:
+                case FishingHook::STAGE_WAIT:
                     if($this->isStageTicksExceeded()){
-                        $this->setStage(FishingStage::STAGE_TEASES);
+                        $this->setStage(FishingHook::STAGE_TEASES);
                     }
                     break;
 
-                case FishingStage::STAGE_TEASES:
+                case FishingHook::STAGE_TEASES:
                     if($this->isStageTicksExceeded()){
-                        $this->setStage(FishingStage::STAGE_BITES);
+                        $this->setStage(FishingHook::STAGE_BITES);
                         break;
                     }
 
@@ -188,7 +188,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
                     }
                     break;
 
-                case FishingStage::STAGE_BITES:
+                case FishingHook::STAGE_BITES:
                     if($this->isStageTicksExceeded()){
                         $this->handleFishingFailure();
                         break;
@@ -317,13 +317,13 @@ class DefaultFishingHook extends Entity implements FishingHook{
 
         $config = FishingSystem::getInstance()->getFishingConfig();
         switch($stage){
-            case FishingStage::STAGE_WAIT:
+            case FishingHook::STAGE_WAIT:
                 $event = new FishingStartWaitEvent($this->session, $config->getWaitStageTick($this->session));
                 $event->call();
                 $this->maxStageTicks = $event->getMaxStageTicks();
                 break;
 
-            case FishingStage::STAGE_TEASES:
+            case FishingHook::STAGE_TEASES:
                 $event = new FishingStartTeasesEvent(
                     $this->session,
                     $config->getTeasesStageTick($this->session),
@@ -335,7 +335,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
                 $this->fishPos->y = lcg_value() * 360;
                 break;
 
-            case FishingStage::STAGE_BITES:
+            case FishingHook::STAGE_BITES:
                 $event = new FishingStartBitesEvent($this->session, $config->getBitesStageTick($this->session));
                 $event->call();
                 $this->maxStageTicks = $event->getMaxStageTicks();
@@ -372,7 +372,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
         $event->call();
 
         if($event->isAutoRetryEnabled()){
-            $this->setStage(FishingStage::STAGE_WAIT);
+            $this->setStage(FishingHook::STAGE_WAIT);
             $this->setSize($this->getInitialSizeInfo());
         }else{
             $this->closeHook();
@@ -388,7 +388,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
 
     /** Call when the player reel the fishing rod */
     public function handleRealLine() : void{
-        if($this->stage === FishingStage::STAGE_BITES){
+        if($this->stage === FishingHook::STAGE_BITES){
             $this->handleFishingSuccess();
         }else{
             $this->handleFishingCancel(FishingCancelEvent::CAUSE_BY_PLAYER);
