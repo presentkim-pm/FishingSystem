@@ -433,8 +433,9 @@ class DefaultFishingHook extends Entity implements FishingHook{
         return $waterBlock;
     }
 
-    protected function getHookBodyY() : float{
-        return $this->location->y + $this->getEyeHeight();
+    protected function getDistanceFromSurface() : float{
+        $hookBodyY = $this->location->y + $this->getEyeHeight();
+        return $this->getWaterSurface() - $hookBodyY;
     }
 
     protected function broadcastActorEvent(int $eventId) : void{
