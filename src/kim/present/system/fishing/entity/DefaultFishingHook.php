@@ -45,6 +45,7 @@ use pocketmine\network\mcpe\protocol\types\entity\EntityIds;
 use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataCollection;
 use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties;
 use pocketmine\player\Player;
+use pocketmine\scheduler\ClosureTask;
 use pocketmine\world\particle\BubbleParticle;
 
 use function abs;
@@ -383,6 +384,34 @@ class DefaultFishingHook extends Entity implements FishingHook{
     public function handleFishingSuccess() : void{
         $event = new FishingSuccessEvent($this->session);
         $event->call();
+
+        $player = $this->session->getPlayer();
+        if(!empty($event->getRewardItems())){
+            $direction = $player->getPosition()->subtractVector($this->location);
+            $distance = $direction->length();
+            $motion = $direction->divide($distance);
+            $motion->y += $direction->y / $distance; // Add y motion to make the item fly up
+
+            $scheduler = FishingSystem::getInstance()->getScheduler();
+            foreach($event->getRewardItems() as $item){
+                $itemEntity = $this->getWorld()->dropItem($this->location, $item, $motion);
+                $itemEntity->setPickupDelay(100);
+                $scheduler->scheduleDelayedTask(
+                    task: new ClosureTask(function() use ($itemEntity, $player) : void{
+                        $itemEntity->setPickupDelay(0);
+                        if(!$player->isClosed() && $player->isAlive()){
+                            $itemEntity->onCollideWithPlayer($player);
+                        }
+                    }),
+                    delay: 10
+                );
+            }
+        }
+        if($event->getDropXp() > 0){
+            foreach($this->getWorld()->dropExperience($player->getPosition(), $event->getDropXp()) as $xpOrb){
+                $xpOrb->setTargetPlayer($player);
+            }
+        }
         $this->closeHook();
     }
 
