@@ -29,11 +29,13 @@ use kim\present\system\fishing\event\stage\FishingStartTeasesEvent;
 use kim\present\system\fishing\event\stage\FishingStartWaitEvent;
 use kim\present\system\fishing\FishingSystem;
 use kim\present\system\fishing\session\FishingSession;
+use pocketmine\block\Block;
 use pocketmine\block\Water;
 use pocketmine\entity\Entity;
 use pocketmine\entity\EntitySizeInfo;
 use pocketmine\entity\Location;
 use pocketmine\item\ItemTypeIds;
+use pocketmine\math\Facing;
 use pocketmine\math\Vector3;
 use pocketmine\network\mcpe\NetworkBroadcastUtils;
 use pocketmine\network\mcpe\protocol\ActorEventPacket;
@@ -50,7 +52,6 @@ use function cos;
 use function lcg_value;
 use function min;
 use function sin;
-use function time;
 
 class FishingHook extends Entity{
 
@@ -64,8 +65,7 @@ class FishingHook extends Entity{
     protected int $stageTicks = 0;
     protected int $stageMaxTicks = PHP_INT_MAX;
 
-    protected int $waterSurface = -1;
-    protected int $lastWaterSurfaceCheckedAt = 0;
+    protected ?float $waterSurface = null;
 
     /**
      * Represents the fish's position as a Vector3 object.
@@ -125,6 +125,9 @@ class FishingHook extends Entity{
             return false;
         }
 
+        // Reset the water surface cache on update
+        $this->waterSurface = null;
+
         $hasUpdate = parent::onUpdate($currentTick);
         $pos = $this->getPosition();
         if(
@@ -148,7 +151,7 @@ class FishingHook extends Entity{
             switch($this->stage){
                 case FishingStage::STAGE_SETTLE:
                     if(abs($this->motion->y) < 0.1){
-                        if(abs($this->getWaterSurfaceY() - $hookBodyY) < 0.1){
+                        if(abs($this->getWaterSurface() - $hookBodyY) < 0.1){
                             // Changes to wait stage if the hook is settled on the water surface
                             $this->setStage(FishingStage::STAGE_WAIT);
                         }elseif($this->stageTicks > 200){
@@ -214,8 +217,14 @@ class FishingHook extends Entity{
 
     /** @override to make the entity float to the water surface */
     protected function tryChangeMovement() : void{
-        $this->motion = $this->motion->multiply($this->onGround ? 0.3 : (1 - $this->drag));
-        $diffY = $this->getWaterSurfaceY() - ($this->getHookBodyY());
+        $friction = 1 - $this->drag;
+        $this->motion = $this->motion->multiply($friction);
+
+        if($this->onGround && $this->getWaterSurface() === -1.0){
+            $this->motion = $this->motion->multiply(0.2);
+        }
+
+        $diffY = $this->getWaterSurface() - $this->getHookBodyY();
         $this->motion->y += min($this->gravity, abs($diffY)) * ($diffY <=> 0);
     }
 
@@ -340,25 +349,57 @@ class FishingHook extends Entity{
         $this->stageTicks = 0;
     }
 
-    protected function getWaterSurfaceY() : int{
-        // Cache the water surface for 3 seconds
-        if($this->waterSurface !== -1 && $this->lastWaterSurfaceCheckedAt > time() - 3){
+    protected function getWaterSurface() : float{
+        if($this->waterSurface !== null){
             return $this->waterSurface;
         }
 
-        $this->waterSurface = -1;
-        $blockX = (int) $this->location->x;
-        $blockY = (int) ($this->location->y - $this->getEyeHeight());
-        $blockZ = (int) $this->location->z;
-
-        $world = $this->getWorld();
-        $minY = $blockY;
-        $maxY = min($blockY + 32, $world->getMaxY());
-        while($minY <= $maxY && $world->getBlockAt($blockX, $minY, $blockZ) instanceof Water){
-            $minY++;
-            $this->waterSurface = $minY;
+        $waterBlock = $this->getCollidesWaterBlock();
+        if($waterBlock === null){ // if the hook is not in the water
+            return $this->waterSurface = -1;
         }
-        return $this->waterSurface;
+
+        // Find the water surface by checking the blocks above the hook
+        for($y = 0; $y < 16; $y++){
+            $aboveBlock = $waterBlock->getSide(Facing::UP);
+            if($aboveBlock instanceof Water){
+                $waterBlock = $aboveBlock;
+            }else{
+                break;
+            }
+        }
+
+        // Calculate the water surface based on the water block's decay
+        $waterDecay = $waterBlock->isFalling() ? 0 : $waterBlock->getDecay();
+        $waterHeight = 1 - ($waterDecay / $waterBlock::MAX_DECAY);
+        return $this->waterSurface = $waterBlock->getPosition()->y + $waterHeight;
+    }
+
+    protected function getCollidesWaterBlock() : ?Block{
+        $bb = $this->boundingBox;
+        $minX = (int) ($bb->minX - 1);
+        $maxX = (int) ($bb->maxX + 1);
+        $minY = (int) ($bb->minY - 1);
+        $maxY = (int) ($bb->maxY + 1);
+        $minZ = (int) ($bb->minZ - 1);
+        $maxZ = (int) ($bb->maxZ + 1);
+
+        /** @var Water|null $waterBlock */
+        $world = $this->getWorld();
+        $waterBlock = null;
+        for($y = $minY; $y <= $maxY; ++$y){ // find water block per y
+            for($x = $minX; $x <= $maxX; ++$x){
+                for($z = $minZ; $z <= $maxZ; ++$z){
+                    $block = $world->getBlockAt($x, $y, $z);
+                    if($block instanceof Water){
+                        $waterBlock = $block;
+                        break 2; // break the x, z loop if the block is water
+                    }
+                }
+            }
+        }
+
+        return $waterBlock;
     }
 
     protected function getHookBodyY() : float{
