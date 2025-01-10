@@ -99,34 +99,41 @@ final class FishingSystem extends PluginBase{
     }
 
     public function getSession(Player $player) : ?FishingSession{
-        return $this->fishingSessions[$player->getId()] ?? null;
+        return $this->getSessionByXuid((int) $player->getXuid());
+    }
+
+    public function getSessionByXuid(int $xuid) : ?FishingSession{
+        return $this->fishingSessions[$xuid] ?? null;
     }
 
     public function hasSession(Player $player) : bool{
-        return isset($this->fishingSessions[$player->getId()]);
+        return $this->hasSessionByXuid((int) $player->getXuid());
     }
 
-    /** @internal Create the fishing session */
+    public function hasSessionByXuid(int $xuid) : bool{
+        return isset($this->fishingSessions[$xuid]);
+    }
+
     public function createSession(Player $player, FishingHook $fishingHook, FishingRod $fishingRod) : FishingSession{
-        $playerId = $player->getId();
-        if(isset($this->fishingSessions[$playerId])){
-            $this->fishingSessions[$playerId]->onClose();
+        $xuid = (int) $player->getXuid();
+        if(isset($this->fishingSessions[$xuid])){
+            $this->fishingSessions[$xuid]->onClose();
         }
 
         $newSession = new FishingSession($player, $fishingHook, $fishingRod);
         $fishingHook->setSession($newSession);
-        return $this->fishingSessions[$playerId] = $newSession;
+        return $this->fishingSessions[$xuid] = $newSession;
     }
 
-    /** @internal Close the fishing session */
+    /** Close the fishing session of player */
     public function closeSession(Player $player) : bool{
-        $playerId = $player->getId();
-        if(!isset($this->fishingSessions[$playerId])){
+        $xuid = (int) $player->getXuid();
+        if(!isset($this->fishingSessions[$xuid])){
             return false;
         }
 
-        $this->fishingSessions[$playerId]->onClose();
-        unset($this->fishingSessions[$playerId]);
+        $this->fishingSessions[$xuid]->onClose();
+        unset($this->fishingSessions[$xuid]);
         return true;
     }
 
