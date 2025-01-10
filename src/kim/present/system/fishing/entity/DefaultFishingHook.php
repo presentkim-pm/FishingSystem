@@ -55,8 +55,7 @@ use function sin;
 
 class DefaultFishingHook extends Entity implements FishingHook{
 
-    private const EYE_HEIGHT = 0.12; // to keep the hook body at the water surface
-    private const BITES_HEIGHT = self::EYE_HEIGHT + 0.3; // to make the hook sink when the fish bites
+    private const HOOK_WIDTH = 0.25;
 
     protected FishingSession $session;
     protected bool $hookClosed = false;
@@ -92,7 +91,11 @@ class DefaultFishingHook extends Entity implements FishingHook{
     }
 
     protected function getInitialSizeInfo() : EntitySizeInfo{
-        return new EntitySizeInfo(0.25, 0.25, self::EYE_HEIGHT);
+        return new EntitySizeInfo(
+            self::HOOK_WIDTH,
+            self::HOOK_WIDTH,
+            self::HOOK_WIDTH / 2
+        );
     }
 
     protected function getInitialDragMultiplier() : float{
@@ -172,13 +175,16 @@ class DefaultFishingHook extends Entity implements FishingHook{
                         break;
                     }
 
-                    $distance = $this->fishDistance * (1 - $this->stageTicks / $this->maxStageTicks);
-                    $newAngle = $this->fishPos->y + lcg_value() * 0.5 - 0.25;
-                    $this->setFishPos(cos($newAngle) * $distance, sin($newAngle) * $distance, $newAngle);
-                    $this->broadcastActorEvent(ActorEvent::FISH_HOOK_POSITION);
+                    if($this->stageTicks % 2 === 0){
+                        $progress = $this->stageTicks / $this->maxStageTicks;
+                        $distance = (self::HOOK_WIDTH / 2) + $this->fishDistance * (1 - $progress);
+                        $newAngle = $this->fishPos->y + (M_PI / 12) * (lcg_value() - 0.5);
+                        $this->setFishPos(cos($newAngle) * $distance, sin($newAngle) * $distance, $newAngle);
+                        $this->broadcastActorEvent(ActorEvent::FISH_HOOK_POSITION);
+                    }
 
-                    if($this->stageTicks % 15 == 0){
-                        $this->playSound($this->fishPos->x, -2, $this->fishPos->z, "bubble.up", 0.05);
+                    if($this->stageTicks % 10 == 0){
+                        $this->playSound($this->fishPos->x, -2, $this->fishPos->z, "bubble.up", 0.1);
                     }
                     break;
 
@@ -189,8 +195,8 @@ class DefaultFishingHook extends Entity implements FishingHook{
                     }
 
                     // Apply hook bobbing motion and play bubble particle
-                    if($this->stageTicks % 10 === 0){
-                        $this->motion->y += 0.04;
+                    if($this->stageTicks % 5 === 0){
+                        $this->motion->y -= 0.04;
                         $this->getWorld()->addParticle($this->location, new BubbleParticle(), $this->getViewers());
                     }
                     break;
@@ -333,7 +339,11 @@ class DefaultFishingHook extends Entity implements FishingHook{
                 $event = new FishingStartBitesEvent($this->session, $config->getBitesStageTick($this->session));
                 $event->call();
                 $this->maxStageTicks = $event->getMaxStageTicks();
-                $this->setSize(new EntitySizeInfo(0.25, 0.25, self::BITES_HEIGHT));
+                $this->setSize(new EntitySizeInfo(
+                    self::HOOK_WIDTH,
+                    self::HOOK_WIDTH,
+                    self::HOOK_WIDTH * 1.5 // to make the hook sink when the fish bites
+                ));
                 $this->playSound($this->fishPos->x, -1, $this->fishPos->z, "bucket.fill_fish", 0.5);
                 break;
 
