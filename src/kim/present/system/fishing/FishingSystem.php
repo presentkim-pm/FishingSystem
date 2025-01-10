@@ -46,16 +46,16 @@ final class FishingSystem extends PluginBase{
 
         $config = $this->getConfig();
         $this->fishingConfig = new DefaultFishingConfig(
-            (int) $config->get("stages.wait.tick.min", 100),
-            (int) $config->get("stages.wait.tick.max", 600),
-            (int) $config->get("stages.teases.tick.min", 40),
-            (int) $config->get("stages.teases.tick.max", 100),
-            (float) $config->get("stages.teases.distance.min", 2.0),
-            (float) $config->get("stages.teases.distance.max", 5.0),
-            (int) $config->get("stages.bites.tick.min", 40),
-            (int) $config->get("stages.bites.tick.max", 80),
-            (bool) $config->get("stages.bites.enable-auto-retry", true),
-            (bool) $config->get("enable-rod-damage", true)
+            (int) $config->getNested("stages.wait.tick.min", 100),
+            (int) $config->getNested("stages.wait.tick.max", 600),
+            (int) $config->getNested("stages.teases.tick.min", 40),
+            (int) $config->getNested("stages.teases.tick.max", 100),
+            (float) $config->getNested("stages.teases.distance.min", 2.0),
+            (float) $config->getNested("stages.teases.distance.max", 5.0),
+            (int) $config->getNested("stages.bites.tick.min", 40),
+            (int) $config->getNested("stages.bites.tick.max", 80),
+            (bool) $config->getNested("stages.bites.enable-auto-retry", true),
+            (bool) $config->getNested("enable-rod-damage", true)
         );
     }
 
