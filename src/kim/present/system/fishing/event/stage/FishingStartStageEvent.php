@@ -28,17 +28,17 @@ abstract class FishingStartStageEvent extends FishingEvent{
 
     public function __construct(
         FishingSession $fishingSession,
-        private int $maxTicks,
+        private int $maxStageTicks,
     ){
         parent::__construct($fishingSession);
     }
 
-    public function getMaxTicks() : int{
-        return $this->maxTicks;
+    public function getMaxStageTicks() : int{
+        return $this->maxStageTicks;
     }
 
-    public function setMaxTicks(int $maxTicks) : void{
-        $this->maxTicks = $maxTicks;
+    public function setMaxStageTicks(int $maxStageTicks) : void{
+        $this->maxStageTicks = $maxStageTicks;
     }
 
 }

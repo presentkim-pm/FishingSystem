@@ -63,7 +63,7 @@ class FishingHook extends Entity{
     protected int $stage = FishingStage::STAGE_SETTLE;
 
     protected int $stageTicks = 0;
-    protected int $stageMaxTicks = PHP_INT_MAX;
+    protected int $maxStageTicks = PHP_INT_MAX;
 
     protected ?float $waterSurface = null;
 
@@ -165,18 +165,18 @@ class FishingHook extends Entity{
                     break;
 
                 case FishingStage::STAGE_WAIT:
-                    if($this->stageTicks > $this->stageMaxTicks){
+                    if($this->stageTicks > $this->maxStageTicks){
                         $this->setStage(FishingStage::STAGE_TEASES);
                     }
                     break;
 
                 case FishingStage::STAGE_TEASES:
-                    if($this->stageTicks > $this->stageMaxTicks){
+                    if($this->stageTicks > $this->maxStageTicks){
                         $this->setStage(FishingStage::STAGE_BITES);
                         break;
                     }
 
-                    $distance = $this->fishDistance * (1 - $this->stageTicks / $this->stageMaxTicks);
+                    $distance = $this->fishDistance * (1 - $this->stageTicks / $this->maxStageTicks);
                     $newAngle = $this->fishPos->y + lcg_value() * 0.5 - 0.25;
                     $this->setFishPos(cos($newAngle) * $distance, sin($newAngle) * $distance, $newAngle);
                     $this->broadcastActorEvent(ActorEvent::FISH_HOOK_POSITION);
@@ -187,7 +187,7 @@ class FishingHook extends Entity{
                     break;
 
                 case FishingStage::STAGE_BITES:
-                    if($this->stageTicks > $this->stageMaxTicks){
+                    if($this->stageTicks > $this->maxStageTicks){
                         $this->onFishingFailure();
                         break;
                     }
@@ -299,8 +299,8 @@ class FishingHook extends Entity{
         return $this->stageTicks;
     }
 
-    public function getStageMaxTicks() : int{
-        return $this->stageMaxTicks;
+    public function getMaxStageTicks() : int{
+        return $this->maxStageTicks;
     }
 
     public function getStage() : int{
@@ -317,7 +317,7 @@ class FishingHook extends Entity{
             case FishingStage::STAGE_WAIT:
                 $event = new FishingStartWaitEvent($this->session, $config->getWaitStageTick($this->session));
                 $event->call();
-                $this->stageMaxTicks = $event->getMaxTicks();
+                $this->maxStageTicks = $event->getMaxStageTicks();
                 break;
 
             case FishingStage::STAGE_TEASES:
@@ -327,7 +327,7 @@ class FishingHook extends Entity{
                     $config->getTeasesStageDistance($this->session)
                 );
                 $event->call();
-                $this->stageMaxTicks = $event->getMaxTicks();
+                $this->maxStageTicks = $event->getMaxStageTicks();
                 $this->fishDistance = $event->getFishDistance();
                 $this->fishPos->y = lcg_value() * 360;
                 break;
@@ -335,13 +335,13 @@ class FishingHook extends Entity{
             case FishingStage::STAGE_BITES:
                 $event = new FishingStartBitesEvent($this->session, $config->getBitesStageTick($this->session));
                 $event->call();
-                $this->stageMaxTicks = $event->getMaxTicks();
+                $this->maxStageTicks = $event->getMaxStageTicks();
                 $this->setSize(new EntitySizeInfo(0.25, 0.25, self::BITES_HEIGHT));
                 $this->playSound($this->fishPos->x, -1, $this->fishPos->z, "bucket.fill_fish", 0.5);
                 break;
 
             default:
-                $this->stageMaxTicks = PHP_INT_MAX;
+                $this->maxStageTicks = PHP_INT_MAX;
                 break;
         }
 
