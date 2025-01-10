@@ -64,7 +64,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
     protected int $stage = FishingStage::STAGE_SETTLE;
 
     protected int $stageTicks = 0;
-    protected int $maxStageTicks = PHP_INT_MAX;
+    protected int $maxStageTicks = 200; // Settle stage max ticks is 10 seconds
 
     protected ?float $waterSurface = null;
 
@@ -143,31 +143,31 @@ class DefaultFishingHook extends Entity implements FishingHook{
             $this->timings->startTiming();
             $this->stageTicks++;
 
-            $hookBodyY = $this->getHookBodyY();
             switch($this->stage){
                 case FishingStage::STAGE_SETTLE:
-                    if(abs($this->motion->y) < 0.1){
-                        if(abs($this->getWaterSurface() - $hookBodyY) < 0.1){
-                            // Changes to wait stage if the hook is settled on the water surface
-                            $this->setStage(FishingStage::STAGE_WAIT);
-                        }elseif($this->stageTicks > 200){
-                            // Changes to stuck stage if barely motion for 10 seconds
-                            $this->setStage(FishingStage::STAGE_STUCK);
-                        }
-                    }else{
-                        // reset for stuck check
+                    if(abs($this->motion->y) >= 0.1){
+                        // Reset for stuck check
                         $this->stageTicks = 0;
+                        break;
+                    }
+
+                    if($this->isStageTicksExceeded()){
+                        // Changes to stuck stage if barely motion for 10 seconds
+                        $this->setStage(FishingStage::STAGE_STUCK);
+                    }elseif(abs($this->getDistanceFromSurface()) < 0.1){
+                        // Changes to wait stage if the hook is settled on the water surface
+                        $this->setStage(FishingStage::STAGE_WAIT);
                     }
                     break;
 
                 case FishingStage::STAGE_WAIT:
-                    if($this->stageTicks > $this->maxStageTicks){
+                    if($this->isStageTicksExceeded()){
                         $this->setStage(FishingStage::STAGE_TEASES);
                     }
                     break;
 
                 case FishingStage::STAGE_TEASES:
-                    if($this->stageTicks > $this->maxStageTicks){
+                    if($this->isStageTicksExceeded()){
                         $this->setStage(FishingStage::STAGE_BITES);
                         break;
                     }
@@ -183,7 +183,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
                     break;
 
                 case FishingStage::STAGE_BITES:
-                    if($this->stageTicks > $this->maxStageTicks){
+                    if($this->isStageTicksExceeded()){
                         $this->handleFishingFailure();
                         break;
                     }
@@ -216,7 +216,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
             $this->motion = $this->motion->multiply(0.2);
         }
 
-        $diffY = $this->getWaterSurface() - $this->getHookBodyY();
+        $diffY = $this->getDistanceFromSurface();
         $this->motion->y += min($this->gravity, abs($diffY)) * ($diffY <=> 0);
     }
 
@@ -291,6 +291,11 @@ class DefaultFishingHook extends Entity implements FishingHook{
     /** @param int $maxStageTicks Set the maximum stage ticks */
     public function setMaxStageTicks(int $maxStageTicks) : void{
         $this->maxStageTicks = $maxStageTicks;
+    }
+
+    /** @return bool Whether the stage ticks exceeded the maximum stage ticks */
+    protected function isStageTicksExceeded() : bool{
+        return $this->stageTicks >= $this->maxStageTicks;
     }
 
     /** @return int Current stage */
