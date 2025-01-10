@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace kim\present\system\fishing\event;
 
+use kim\present\system\fishing\entity\DefaultFishingHook;
 use kim\present\system\fishing\entity\FishingHook;
 use kim\present\system\fishing\session\FishingSession;
 use pocketmine\event\Event;

@@ -23,6 +23,7 @@ namespace kim\present\system\fishing;
 
 use kim\present\system\fishing\config\DefaultFishingConfig;
 use kim\present\system\fishing\config\FishingConfig;
+use kim\present\system\fishing\entity\DefaultFishingHook;
 use kim\present\system\fishing\entity\FishingHook;
 use kim\present\system\fishing\session\FishingSession;
 use pocketmine\event\EventPriority;
@@ -75,9 +76,9 @@ final class FishingSystem extends PluginBase{
                         $player->getInventory()->setItemInHand($item);
                     }
 
-                    $this->getSession($player)->getFishingHook()->onRealLine();
+                    $this->getSession($player)->getFishingHook()->handleRealLine();
                 }else{
-                    $fishingHook = new FishingHook($player);
+                    $fishingHook = new DefaultFishingHook($player);
                     $fishingHook->spawnToAll();
 
                     $this->createSession($player, $fishingHook, $item);
@@ -106,14 +107,14 @@ final class FishingSystem extends PluginBase{
     }
 
     /** @internal Create the fishing session */
-    public function createSession(Player $player, FishingHook $hookEntity, FishingRod $rodItem) : FishingSession{
+    public function createSession(Player $player, FishingHook $fishingHook, FishingRod $fishingRod) : FishingSession{
         $playerId = $player->getId();
         if(isset($this->fishingSessions[$playerId])){
             $this->fishingSessions[$playerId]->onClose();
         }
 
-        $newSession = new FishingSession($player, $hookEntity, $rodItem);
-        $hookEntity->setSession($newSession);
+        $newSession = new FishingSession($player, $fishingHook, $fishingRod);
+        $fishingHook->setSession($newSession);
         return $this->fishingSessions[$playerId] = $newSession;
     }
 
