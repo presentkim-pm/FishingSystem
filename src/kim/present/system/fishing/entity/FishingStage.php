@@ -38,16 +38,4 @@ interface FishingStage{
     /** @var int Stage in which a fish bites the bait */
     public const STAGE_BITES = 4;
 
-    /**
-     * @var array<int, float> The map of the bobbing value of the hook by stage
-     * @internal The key is the stage, and the value is the bobbing value
-     */
-    public const BOBBING_MAP = [
-        self::STAGE_STUCK => 0,
-        self::STAGE_SETTLE => 0,
-        self::STAGE_WAIT => -0.02,
-        self::STAGE_TEASES => -0.02,
-        self::STAGE_BITES => -0.08
-    ];
-
 }

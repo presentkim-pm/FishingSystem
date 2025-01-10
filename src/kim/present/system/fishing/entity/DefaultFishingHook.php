@@ -143,11 +143,6 @@ class DefaultFishingHook extends Entity implements FishingHook{
             $this->timings->startTiming();
             $this->stageTicks++;
 
-            // Apply hook bobbing motion
-            if($this->stageTicks % 20 === 0){
-                $this->motion->y += FishingStage::BOBBING_MAP[$this->stage];
-            }
-
             $hookBodyY = $this->getHookBodyY();
             switch($this->stage){
                 case FishingStage::STAGE_SETTLE:
@@ -193,7 +188,11 @@ class DefaultFishingHook extends Entity implements FishingHook{
                         break;
                     }
 
-                    $this->getWorld()->addParticle($this->location, new BubbleParticle(), $this->getViewers());
+                    // Apply hook bobbing motion and play bubble particle
+                    if($this->stageTicks % 10 === 0){
+                        $this->motion->y += 0.04;
+                        $this->getWorld()->addParticle($this->location, new BubbleParticle(), $this->getViewers());
+                    }
                     break;
             }
             $this->timings->stopTiming();
