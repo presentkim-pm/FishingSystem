@@ -67,6 +67,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
     protected int $maxStageTicks = 200; // Settle stage max ticks is 10 seconds
 
     protected ?float $waterSurface = null;
+    protected bool $waterSurfaceCache = false;
 
     /**
      * Represents the fish's position as a Vector3 object.
@@ -132,6 +133,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
 
         // Reset the water surface cache on update
         $this->waterSurface = null;
+        $this->waterSurfaceCache = false;
 
         $hasUpdate = parent::onUpdate($currentTick);
         $pos = $this->getPosition();
@@ -219,7 +221,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
         $friction = 1 - $this->drag;
         $this->motion = $this->motion->multiply($friction);
 
-        if($this->onGround && $this->getWaterSurface() === -1.0){
+        if($this->onGround && $this->getWaterSurface() === null){
             $this->motion = $this->motion->multiply(0.2);
         }
 
@@ -424,14 +426,15 @@ class DefaultFishingHook extends Entity implements FishingHook{
         }
     }
 
-    protected function getWaterSurface() : float{
-        if($this->waterSurface !== null){
+    protected function getWaterSurface() : ?float{
+        if($this->waterSurfaceCache){
             return $this->waterSurface;
         }
 
         $waterBlock = $this->getCollidesWaterBlock();
+        $this->waterSurfaceCache = true;
         if($waterBlock === null){ // if the hook is not in the water
-            return $this->waterSurface = -1;
+            return $this->waterSurface = null;
         }
 
         // Find the water surface by checking the blocks above the hook
@@ -478,8 +481,12 @@ class DefaultFishingHook extends Entity implements FishingHook{
     }
 
     protected function getDistanceFromSurface() : float{
+        $waterSurface = $this->getWaterSurface();
+        if($waterSurface === null){
+            return PHP_INT_MIN;
+        }
         $hookBodyY = $this->location->y + $this->getEyeHeight();
-        return $this->getWaterSurface() - $hookBodyY;
+        return $waterSurface - $hookBodyY;
     }
 
     protected function broadcastActorEvent(int $eventId) : void{
