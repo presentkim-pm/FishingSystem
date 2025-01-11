@@ -1,7 +1,7 @@
 ---
 name: FishingSystem
 main: kim\present\system\fishing\FishingSystem
-version: 1.3.0
+version: 1.3.1
 api: [ 5.0.0 ]
 author: PresentKim
 description: Provides a basic fishing system, adding a fishing hook entity and fishing events without handling results.
