@@ -455,12 +455,12 @@ class DefaultFishingHook extends Entity implements FishingHook{
 
     protected function getCollidesWaterBlock() : ?Block{
         $bb = $this->boundingBox;
-        $minX = (int) ($bb->minX - 1);
-        $maxX = (int) ($bb->maxX + 1);
-        $minY = (int) ($bb->minY - 1);
-        $maxY = (int) ($bb->maxY + 1);
-        $minZ = (int) ($bb->minZ - 1);
-        $maxZ = (int) ($bb->maxZ + 1);
+        $minX = (int) floor($bb->minX);
+        $maxX = (int) floor($bb->maxX);
+        $minY = (int) floor($bb->minY);
+        $maxY = (int) floor($bb->maxY);
+        $minZ = (int) floor($bb->minZ);
+        $maxZ = (int) floor($bb->maxZ);
 
         /** @var Water|null $waterBlock */
         $world = $this->getWorld();
