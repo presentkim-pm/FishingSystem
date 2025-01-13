@@ -29,6 +29,7 @@ use kim\present\system\fishing\event\stage\FishingStartTeasesEvent;
 use kim\present\system\fishing\event\stage\FishingStartWaitEvent;
 use kim\present\system\fishing\FishingSystem;
 use kim\present\system\fishing\session\FishingSession;
+use kim\present\utils\playsound\VanillaPlaySounds;
 use pocketmine\block\Block;
 use pocketmine\block\Water;
 use pocketmine\entity\Entity;
@@ -37,9 +38,7 @@ use pocketmine\entity\Location;
 use pocketmine\item\ItemTypeIds;
 use pocketmine\math\Facing;
 use pocketmine\math\Vector3;
-use pocketmine\network\mcpe\NetworkBroadcastUtils;
 use pocketmine\network\mcpe\protocol\ActorEventPacket;
-use pocketmine\network\mcpe\protocol\PlaySoundPacket;
 use pocketmine\network\mcpe\protocol\types\ActorEvent;
 use pocketmine\network\mcpe\protocol\types\entity\EntityIds;
 use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataCollection;
@@ -47,9 +46,11 @@ use pocketmine\network\mcpe\protocol\types\entity\EntityMetadataProperties;
 use pocketmine\player\Player;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\world\particle\BubbleParticle;
+use pocketmine\world\sound\Sound;
 
 use function abs;
 use function cos;
+use function floor;
 use function lcg_value;
 use function min;
 use function sin;
@@ -93,11 +94,27 @@ class DefaultFishingHook extends Entity implements FishingHook{
     /** @var float The initial distance of the fish, It used to calculate the fish's position */
     protected float $fishDistance;
 
+    /** @var Sound|null The sound to play when the fish teases */
+    protected ?Sound $teaseSound;
+
+    /** @var Sound|null The sound to play when the fish bites */
+    protected ?Sound $biteSound;
+
+    /** @var Sound|null The sound to play when the catch is successful */
+    protected ?Sound $successSound;
+
+    /** @var Sound|null The sound to play when the catch is failed */
+    protected ?Sound $failureSound;
+
     public function __construct(Player $player){
         parent::__construct(Location::fromObject($player->getEyePos(), $player->getWorld()));
         $this->setOwningEntity($player);
         $this->setMotion($player->getDirectionVector()->multiply(0.7));
         $this->fishPos = Vector3::zero();
+        $this->teaseSound = VanillaPlaySounds::BUBBLE_UP()->setVolume(0.3);
+        $this->biteSound = VanillaPlaySounds::SPLASH()->setVolume(0.3);
+        $this->successSound = null;
+        $this->failureSound = VanillaPlaySounds::FIZZ()->setVolume(0.3);
     }
 
     public static function getNetworkTypeId() : string{
@@ -199,7 +216,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
                     }
 
                     if($this->stageTicks % 10 == 0){
-                        $this->playSound($this->fishPos->x, -2, $this->fishPos->z, "bubble.up", 0.1);
+                        $this->sendSoundPacket($this->teaseSound, $this->getRealFishPos(-2));
                     }
                     break;
 
@@ -277,6 +294,22 @@ class DefaultFishingHook extends Entity implements FishingHook{
      */
     public function getFishPos() : Vector3{
         return clone $this->fishPos;
+    }
+
+    /**
+     * Returns the fish's real position based on the hook location.
+     * The `dY` parameter can be used to adjust the fish's height.
+     *
+     * @param int|float $dY The height adjustment.
+     *
+     * @return Vector3 The fish's real position.
+     */
+    public function getRealFishPos(int|float $dY = 0) : Vector3{
+        return new Vector3(
+            $this->location->x + $this->fishPos->x,
+            $this->getWaterSurface() - $dY,
+            $this->location->z + $this->fishPos->z
+        );
     }
 
     /**
@@ -359,7 +392,8 @@ class DefaultFishingHook extends Entity implements FishingHook{
                     self::HOOK_WIDTH,
                     self::HOOK_WIDTH * 1.5 // to make the hook sink when the fish bites
                 ));
-                $this->playSound($this->fishPos->x, -1, $this->fishPos->z, "bucket.fill_fish", 0.5);
+
+                $this->sendSoundPacket($this->biteSound, $this->getRealFishPos(-1));
                 break;
 
             default:
@@ -369,6 +403,46 @@ class DefaultFishingHook extends Entity implements FishingHook{
 
         $this->stage = $stage;
         $this->stageTicks = 0;
+    }
+
+    /** @return Sound|null The sound to play when the fish teases */
+    public function getTeaseSound() : ?Sound{
+        return $this->teaseSound;
+    }
+
+    /** @param Sound|null $teaseSound Set the sound to play when the fish teases */
+    public function setTeaseSound(?Sound $teaseSound) : void{
+        $this->teaseSound = $teaseSound;
+    }
+
+    /** @return Sound|null The sound to play when the fish bites */
+    public function getBiteSound() : ?Sound{
+        return $this->biteSound;
+    }
+
+    /** @param Sound|null $biteSound Set the sound to play when the fish bites */
+    public function setBiteSound(?Sound $biteSound) : void{
+        $this->biteSound = $biteSound;
+    }
+
+    /** @return Sound|null The sound to play when the catch is successful */
+    public function getSuccessSound() : ?Sound{
+        return $this->successSound;
+    }
+
+    /** @param Sound|null $successSound Set the sound to play when the catch is successful */
+    public function setSuccessSound(?Sound $successSound) : void{
+        $this->successSound = $successSound;
+    }
+
+    /** @return Sound|null The sound to play when the catch is failed */
+    public function getFailureSound() : ?Sound{
+        return $this->failureSound;
+    }
+
+    /** @param Sound|null $failureSound Set the sound to play when the catch is failed */
+    public function setFailureSound(?Sound $failureSound) : void{
+        $this->failureSound = $failureSound;
     }
 
     /** Call when the fishing is canceled */
@@ -385,6 +459,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
             FishingSystem::getInstance()->getFishingConfig()->isAutoRetryEnabled($this->session)
         );
         $event->call();
+        $this->sendSoundPacket($this->failureSound, $this->location);
 
         if($event->isAutoRetryEnabled()){
             $this->setStage(FishingHook::STAGE_WAIT);
@@ -398,6 +473,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
     public function handleFishingSuccess() : void{
         $event = new FishingSuccessEvent($this->session);
         $event->call();
+        $this->sendSoundPacket($this->successSound, $this->location);
 
         $player = $this->session->getPlayer();
         if(!empty($event->getRewardItems())){
@@ -507,13 +583,10 @@ class DefaultFishingHook extends Entity implements FishingHook{
         }
     }
 
-    protected function playSound(
-        float $dX, float $dY, float $dZ,
-        string $soundName, float $volume = 1.0, float $pitch = 1.0
-    ) : void{
-        $vec = $this->location->add($dX, $dY, $dZ);
-        $pk = PlaySoundPacket::create($soundName, $vec->x, $vec->y, $vec->z, $volume, $pitch);
-        NetworkBroadcastUtils::broadcastPackets($this->getViewers(), [$pk]);
+    protected function sendSoundPacket(?Sound $sound, ?Vector3 $vec, ?array $target = null) : void{
+        if($sound !== null){
+            $this->getWorld()->addSound($vec ?? $this->location, $sound, $target ?? $this->getViewers());
+        }
     }
 
 }
