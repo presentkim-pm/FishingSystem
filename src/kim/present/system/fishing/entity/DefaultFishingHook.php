@@ -56,29 +56,41 @@ use function sin;
 
 class DefaultFishingHook extends Entity implements FishingHook{
 
+    /** @var float The width of the fishing hook */
     private const HOOK_WIDTH = 0.25;
 
     protected FishingSession $session;
+
+    /** @var bool Whether the fishing hook is closed, This is used to prevent multiple close */
     protected bool $hookClosed = false;
 
+    /** @var int The current stage of the fishing hook */
     protected int $stage = FishingHook::STAGE_SETTLE;
 
+    /** @var int The current stage ticks */
     protected int $stageTicks = 0;
+
+    /** @var int The maximum stage ticks */
     protected int $maxStageTicks = 200; // Settle stage max ticks is 10 seconds
 
+    /** @var float|null The water surface y position, If null, it means the hook is not in the water */
     protected ?float $waterSurface = null;
+
+    /**
+     * @var bool Whether the water surface is cached.
+     *           This is used to prevent unnecessary calculations.
+     *           It is reset to false on each onUpdate() call and set to true when the value is calculated.
+     */
     protected bool $waterSurfaceCache = false;
 
     /**
-     * Represents the fish's position as a Vector3 object.
-     * The `y` value of this vector is used to store the fish's current angle (in radians).
-     * This is an unconventional use of the `y` value, as it typically represents height in 3D space.
-     *
-     * @var Vector3
+     * @var Vector3 Represents the fish's position as a Vector3 object.
+     *              The `y` value of this vector is used to store the fish's current angle (in radians).
+     *              This is an unconventional use of the `y` value, as it typically represents height in 3D space.
      */
     protected Vector3 $fishPos;
 
-    /** @var float The initial distance of the fish */
+    /** @var float The initial distance of the fish, It used to calculate the fish's position */
     protected float $fishDistance;
 
     public function __construct(Player $player){
@@ -461,7 +473,6 @@ class DefaultFishingHook extends Entity implements FishingHook{
         $maxY = (int) floor($bb->maxY);
         $minZ = (int) floor($bb->minZ);
         $maxZ = (int) floor($bb->maxZ);
-
         /** @var Water|null $waterBlock */
         $world = $this->getWorld();
         $waterBlock = null;
