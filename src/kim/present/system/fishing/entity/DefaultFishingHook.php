@@ -61,6 +61,9 @@ class DefaultFishingHook extends Entity implements FishingHook{
     /** @var float The width of the fishing hook */
     private const HOOK_WIDTH = 0.25;
 
+    /** @var float The maximum distance between the player and the hook */
+    public const MAX_PLAYER_DISTANCE = 32.0;
+
     protected FishingSession $session;
 
     /** @var bool Whether the fishing hook is closed, This is used to prevent multiple close */
@@ -175,7 +178,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
         }
 
         if(
-            $pos->distance($owner->getPosition()) > 32
+            $pos->distance($owner->getPosition()) > self::MAX_PLAYER_DISTANCE
             || $owner->getInventory()->getItemInHand()->getTypeId() !== ItemTypeIds::FISHING_ROD
         ){
             $this->handleFishingCancel(FishingCancelEvent::CAUSE_BY_PLAYER);
