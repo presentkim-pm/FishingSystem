@@ -80,9 +80,12 @@ class DefaultFishingHook extends Entity implements FishingHook{
     /**
      * @var bool Whether the water surface is cached.
      *           This is used to prevent unnecessary calculations.
-     *           It is reset to false on each onUpdate() call and set to true when the value is calculated.
+     *           It is reset to false when the hook position changes and set to true when the value is calculated.
      */
     protected bool $waterSurfaceCache = false;
+
+    /** @var int|null The cached block position hash for water surface calculation */
+    protected ?int $cachedWaterBlockPos = null;
 
     /**
      * @var Vector3 Represents the fish's position as a Vector3 object.
@@ -160,12 +163,16 @@ class DefaultFishingHook extends Entity implements FishingHook{
             return false;
         }
 
-        // Reset the water surface cache on update
-        $this->waterSurface = null;
-        $this->waterSurfaceCache = false;
-
         $hasUpdate = parent::onUpdate($currentTick);
         $pos = $this->getPosition();
+        
+        // Check if position changed to invalidate water surface cache
+        $currentBlockPos = ((int) floor($pos->x)) | (((int) floor($pos->y)) << 16) | (((int) floor($pos->z)) << 32);
+        if($this->cachedWaterBlockPos !== $currentBlockPos){
+            $this->waterSurfaceCache = false;
+            $this->cachedWaterBlockPos = $currentBlockPos;
+        }
+
         if(
             $pos->distance($owner->getPosition()) > 32
             || $owner->getInventory()->getItemInHand()->getTypeId() !== ItemTypeIds::FISHING_ROD
@@ -522,11 +529,14 @@ class DefaultFishingHook extends Entity implements FishingHook{
         $waterBlock = $this->getCollidesWaterBlock();
         $this->waterSurfaceCache = true;
         if($waterBlock === null){ // if the hook is not in the water
-            return $this->waterSurface = null;
+            $this->waterSurface = null;
+            return null;
         }
 
         // Find the water surface by checking the blocks above the hook
-        for($y = 0; $y < 16; $y++){
+        // Optimize: Limit search to reasonable height (max 16 blocks)
+        $maxSearchHeight = 16;
+        for($y = 0; $y < $maxSearchHeight; $y++){
             $aboveBlock = $waterBlock->getSide(Facing::UP);
             if($aboveBlock instanceof Water){
                 $waterBlock = $aboveBlock;
@@ -538,7 +548,8 @@ class DefaultFishingHook extends Entity implements FishingHook{
         // Calculate the water surface based on the water block's decay
         $waterDecay = $waterBlock->isFalling() ? 0 : $waterBlock->getDecay();
         $waterHeight = 1 - ($waterDecay / $waterBlock::MAX_DECAY);
-        return $this->waterSurface = $waterBlock->getPosition()->y + $waterHeight;
+        $this->waterSurface = $waterBlock->getPosition()->y + $waterHeight;
+        return $this->waterSurface;
     }
 
     protected function getCollidesWaterBlock() : ?Block{
@@ -549,22 +560,21 @@ class DefaultFishingHook extends Entity implements FishingHook{
         $maxY = (int) floor($bb->maxY);
         $minZ = (int) floor($bb->minZ);
         $maxZ = (int) floor($bb->maxZ);
+        
         /** @var Water|null $waterBlock */
         $world = $this->getWorld();
-        $waterBlock = null;
         for($y = $minY; $y <= $maxY; ++$y){ // find water block per y
             for($x = $minX; $x <= $maxX; ++$x){
                 for($z = $minZ; $z <= $maxZ; ++$z){
                     $block = $world->getBlockAt($x, $y, $z);
                     if($block instanceof Water){
-                        $waterBlock = $block;
-                        break 2; // break the x, z loop if the block is water
+                        return $block; // Return immediately when water block is found
                     }
                 }
             }
         }
 
-        return $waterBlock;
+        return null;
     }
 
     protected function getDistanceFromSurface() : float{
