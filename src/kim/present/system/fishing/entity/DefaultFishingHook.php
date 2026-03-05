@@ -36,6 +36,7 @@ use pocketmine\block\Water;
 use pocketmine\entity\Entity;
 use pocketmine\entity\EntitySizeInfo;
 use pocketmine\entity\Location;
+use pocketmine\entity\NeverSavedWithChunkEntity;
 use pocketmine\item\ItemTypeIds;
 use pocketmine\math\Facing;
 use pocketmine\math\Vector3;
@@ -56,7 +57,7 @@ use function lcg_value;
 use function min;
 use function sin;
 
-class DefaultFishingHook extends Entity implements FishingHook{
+class DefaultFishingHook extends Entity implements FishingHook, NeverSavedWithChunkEntity{
 
     /** @var float The width of the fishing hook */
     private const HOOK_WIDTH = 0.25;
