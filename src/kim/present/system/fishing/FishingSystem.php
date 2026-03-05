@@ -146,4 +146,11 @@ final class FishingSystem extends PluginBase{
         return true;
     }
 
+    /**
+     * @return FishingSession[] All active fishing sessions indexed by xuid
+     */
+    public function getSessions() : array{
+        return $this->fishingSessions;
+    }
+
 }
