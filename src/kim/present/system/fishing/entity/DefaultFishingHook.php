@@ -540,7 +540,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
         }
     }
 
-    protected function getWaterSurface() : ?float{
+    public function getWaterSurface() : ?float{
         if($this->waterSurfaceCache){
             return $this->waterSurface;
         }
@@ -596,7 +596,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
         return null;
     }
 
-    protected function getDistanceFromSurface() : float{
+    public function getDistanceFromSurface() : float{
         $waterSurface = $this->getWaterSurface();
         if($waterSurface === null){
             return PHP_INT_MIN;
