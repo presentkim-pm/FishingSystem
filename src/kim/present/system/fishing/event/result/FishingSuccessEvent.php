@@ -23,9 +23,12 @@ namespace kim\present\system\fishing\event\result;
 
 use kim\present\system\fishing\event\FishingEvent;
 use kim\present\system\fishing\session\FishingSession;
+use pocketmine\event\Cancellable;
+use pocketmine\event\CancellableTrait;
 use pocketmine\item\Item;
 
-final class FishingSuccessEvent extends FishingEvent{
+final class FishingSuccessEvent extends FishingEvent implements Cancellable{
+    use CancellableTrait;
 
     /**
      * @param FishingSession $fishingSession

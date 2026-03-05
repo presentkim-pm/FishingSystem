@@ -23,8 +23,11 @@ namespace kim\present\system\fishing\event\stage;
 
 use kim\present\system\fishing\event\FishingEvent;
 use kim\present\system\fishing\session\FishingSession;
+use pocketmine\event\Cancellable;
+use pocketmine\event\CancellableTrait;
 
-abstract class FishingStartStageEvent extends FishingEvent{
+abstract class FishingStartStageEvent extends FishingEvent implements Cancellable{
+    use CancellableTrait;
 
     public function __construct(
         FishingSession $fishingSession,

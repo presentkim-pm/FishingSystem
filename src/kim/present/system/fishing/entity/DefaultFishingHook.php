@@ -21,6 +21,7 @@ declare(strict_types=1);
 
 namespace kim\present\system\fishing\entity;
 
+use kim\present\system\fishing\event\FishingReelEvent;
 use kim\present\system\fishing\event\result\FishingCancelEvent;
 use kim\present\system\fishing\event\result\FishingFailureEvent;
 use kim\present\system\fishing\event\result\FishingSuccessEvent;
@@ -165,7 +166,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
 
         $hasUpdate = parent::onUpdate($currentTick);
         $pos = $this->getPosition();
-        
+
         // Check if position changed to invalidate water surface cache
         $currentBlockPos = ((int) floor($pos->x)) | (((int) floor($pos->y)) << 16) | (((int) floor($pos->z)) << 32);
         if($this->cachedWaterBlockPos !== $currentBlockPos){
@@ -375,6 +376,9 @@ class DefaultFishingHook extends Entity implements FishingHook{
             case FishingHook::STAGE_WAIT:
                 $event = new FishingStartWaitEvent($this->session, $config->getWaitStageTick($this->session));
                 $event->call();
+                if($event->isCancelled()){
+                    return;
+                }
                 $this->maxStageTicks = $event->getMaxStageTicks();
                 break;
 
@@ -385,6 +389,9 @@ class DefaultFishingHook extends Entity implements FishingHook{
                     $config->getTeasesStageDistance($this->session)
                 );
                 $event->call();
+                if($event->isCancelled()){
+                    return;
+                }
                 $this->maxStageTicks = $event->getMaxStageTicks();
                 $this->fishDistance = $event->getFishDistance();
                 $this->fishPos->y = lcg_value() * 360;
@@ -393,6 +400,9 @@ class DefaultFishingHook extends Entity implements FishingHook{
             case FishingHook::STAGE_BITES:
                 $event = new FishingStartBitesEvent($this->session, $config->getBitesStageTick($this->session));
                 $event->call();
+                if($event->isCancelled()){
+                    return;
+                }
                 $this->maxStageTicks = $event->getMaxStageTicks();
                 $this->setSize(new EntitySizeInfo(
                     self::HOOK_WIDTH,
@@ -480,6 +490,9 @@ class DefaultFishingHook extends Entity implements FishingHook{
     public function handleFishingSuccess() : void{
         $event = new FishingSuccessEvent($this->session);
         $event->call();
+        if($event->isCancelled()){
+            return;
+        }
         $this->sendSoundPacket($this->successSound, $this->location);
 
         $player = $this->session->getPlayer();
@@ -514,6 +527,12 @@ class DefaultFishingHook extends Entity implements FishingHook{
 
     /** Call when the player reel the fishing rod */
     public function handleReelLine() : void{
+        $event = new FishingReelEvent($this->session);
+        $event->call();
+        if($event->isCancelled()){
+            return;
+        }
+
         if($this->stage === FishingHook::STAGE_BITES){
             $this->handleFishingSuccess();
         }else{
@@ -560,7 +579,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
         $maxY = (int) floor($bb->maxY);
         $minZ = (int) floor($bb->minZ);
         $maxZ = (int) floor($bb->maxZ);
-        
+
         /** @var Water|null $waterBlock */
         $world = $this->getWorld();
         for($y = $minY; $y <= $maxY; ++$y){ // find water block per y
