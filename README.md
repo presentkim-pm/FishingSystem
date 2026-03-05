@@ -40,6 +40,15 @@ Also provides API for other plugins to hook into the fishing system.
 - Contains fishing stage data and handlers related fishing.
 - Can be used to create custom fishing hooks.
 
+#### `DefaultFishingConfig`
+- Basic implementation of `FishingConfig`.
+- Uses only configuration values (no enchantments) for all stage timings and distances.
+
+#### `LureFishingConfig`
+- Alternative implementation of `FishingConfig` that applies the Lure enchantment to the wait stage.
+- Reduces wait-stage duration based on the Lure level on the fishing rod.
+- Can be used as a drop-in replacement for `DefaultFishingConfig`.
+
 #### `FishingStage`
 > Actually it's just integer constants, but written separately for developers
 
@@ -113,5 +122,28 @@ final class FishingListener implements Listener{
         $player->sendMessage("You caught something special!");
     }
 }
+```
+
+### Example: Use LureFishingConfig
+
+```php
+use kim\present\system\fishing\FishingSystem;
+use kim\present\system\fishing\config\LureFishingConfig;
+
+// This example assumes the default values from resources/config.yml
+FishingSystem::getInstance()->setFishingConfig(
+    new LureFishingConfig(
+        waitStageTickMin: 100,
+        waitStageTickMax: 600,
+        teasesStageTickMin: 40,
+        teasesStageTickMax: 100,
+        teasesStageDistanceMin: 2.0,
+        teasesStageDistanceMax: 5.0,
+        bitesStageTickMin: 40,
+        bitesStageTickMax: 80,
+        autoRetryEnabled: true,
+        rodDamageEnabled: true
+    )
+);
 ```
 

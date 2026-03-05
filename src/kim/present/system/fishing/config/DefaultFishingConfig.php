@@ -22,12 +22,8 @@ declare(strict_types=1);
 namespace kim\present\system\fishing\config;
 
 use kim\present\system\fishing\session\FishingSession;
-use pocketmine\data\bedrock\EnchantmentIdMap;
-use pocketmine\data\bedrock\EnchantmentIds;
-use pocketmine\item\Item;
 
 use function lcg_value;
-use function max;
 use function mt_rand;
 
 class DefaultFishingConfig implements FishingConfig{
@@ -46,20 +42,7 @@ class DefaultFishingConfig implements FishingConfig{
     ){}
 
     public function getWaitStageTick(FishingSession $fishingSession) : int{
-        $baseMin = $this->waitStageTickMin;
-        $baseMax = $this->waitStageTickMax;
-
-        $rod = $fishingSession->getFishingRod();
-        $lureLevel = $this->getLureEnchantmentLevel($rod);
-        if($lureLevel > 0){
-            $reductionPerLevel = 100; // 5 seconds per level
-            $totalReduction = $reductionPerLevel * $lureLevel;
-
-            $baseMin = max(0, $baseMin - $totalReduction);
-            $baseMax = max($baseMin, $baseMax - $totalReduction);
-        }
-
-        return mt_rand($baseMin, $baseMax);
+        return mt_rand($this->waitStageTickMin, $this->waitStageTickMax);
     }
 
     public function getTeasesStageTick(FishingSession $fishingSession) : int{
@@ -81,18 +64,6 @@ class DefaultFishingConfig implements FishingConfig{
 
     public function isRodDamageEnabled() : bool{
         return $this->rodDamageEnabled;
-    }
-
-    protected function getLureEnchantmentLevel(Item $item) : int{
-        foreach($item->getEnchantments() as $enchantmentInstance){
-            $enchantment = $enchantmentInstance->getType();
-            $id = EnchantmentIdMap::getInstance()->toId($enchantment);
-            if($id === EnchantmentIds::LURE){
-                return $enchantmentInstance->getLevel();
-            }
-        }
-
-        return 0;
     }
 
 }
