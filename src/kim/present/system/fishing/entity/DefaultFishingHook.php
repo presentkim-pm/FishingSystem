@@ -513,7 +513,7 @@ class DefaultFishingHook extends Entity implements FishingHook{
     }
 
     /** Call when the player reel the fishing rod */
-    public function handleRealLine() : void{
+    public function handleReelLine() : void{
         if($this->stage === FishingHook::STAGE_BITES){
             $this->handleFishingSuccess();
         }else{

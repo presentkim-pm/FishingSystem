@@ -76,7 +76,7 @@ final class FishingSystem extends PluginBase{
                         $player->getInventory()->setItemInHand($item);
                     }
 
-                    $this->getSession($player)->getFishingHook()->handleRealLine();
+                    $this->getSession($player)->getFishingHook()->handleReelLine();
                 }else{
                     $fishingHook = new DefaultFishingHook($player);
                     $fishingHook->spawnToAll();

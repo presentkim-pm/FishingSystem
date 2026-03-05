@@ -81,6 +81,6 @@ interface FishingHook{
     public function handleFishingSuccess() : void;
 
     /** Call when the player reel the fishing rod */
-    public function handleRealLine() : void;
+    public function handleReelLine() : void;
 
 }
