@@ -31,6 +31,9 @@ final class FishingSession{
 
     private bool $closed = false;
 
+    /** @var array<string, mixed> */
+    private array $data = [];
+
     public function __construct(
         private readonly Player $player,
         private readonly FishingHook $fishingHook,
@@ -55,6 +58,43 @@ final class FishingSession{
      */
     public function getFishingRod() : FishingRod{
         return clone $this->fishingRod;
+    }
+
+    /** @return bool Whether the session is closed */
+    public function isClosed() : bool{
+        return $this->closed;
+    }
+
+    /**
+     * @param string $key   The data key
+     * @param mixed  $value The data value
+     */
+    public function setData(string $key, mixed $value) : void{
+        $this->data[$key] = $value;
+    }
+
+    /**
+     * @param string     $key     The data key
+     * @param mixed|null $default The default value if the key does not exist
+     *
+     * @return mixed|null The stored value or the default value
+     */
+    public function getData(string $key, mixed $default = null) : mixed{
+        if(!array_key_exists($key, $this->data)){
+            return $default;
+        }
+
+        return $this->data[$key];
+    }
+
+    /** @return bool Whether the given key exists in the session data */
+    public function hasData(string $key) : bool{
+        return array_key_exists($key, $this->data);
+    }
+
+    /** @param string $key The data key to remove */
+    public function unsetData(string $key) : void{
+        unset($this->data[$key]);
     }
 
     /** @internal Close the fishing session */
