@@ -25,6 +25,7 @@ use kim\present\system\fishing\config\DefaultFishingConfig;
 use kim\present\system\fishing\config\FishingConfig;
 use kim\present\system\fishing\entity\DefaultFishingHook;
 use kim\present\system\fishing\entity\FishingHook;
+use kim\present\system\fishing\event\FishingCastEvent;
 use kim\present\system\fishing\session\FishingSession;
 use pocketmine\event\EventPriority;
 use pocketmine\event\player\PlayerItemUseEvent;
@@ -78,10 +79,18 @@ final class FishingSystem extends PluginBase{
 
                     $this->getSession($player)->getFishingHook()->handleReelLine();
                 }else{
+                    $castEvent = new FishingCastEvent($player, $item);
+                    $castEvent->call();
+                    if($castEvent->isCancelled()){
+                        $event->cancel();
+                        return;
+                    }
+
+                    $fishingRod = $castEvent->getFishingRod();
                     $fishingHook = new DefaultFishingHook($player);
                     $fishingHook->spawnToAll();
 
-                    $this->createSession($player, $fishingHook, $item);
+                    $this->createSession($player, $fishingHook, $fishingRod);
                 }
                 $event->cancel();
             },
