@@ -53,9 +53,10 @@ use pocketmine\world\sound\Sound;
 use function abs;
 use function cos;
 use function floor;
-use function lcg_value;
 use function min;
 use function sin;
+use function mt_getrandmax;
+use function mt_rand;
 
 class DefaultFishingHook extends Entity implements FishingHook, NeverSavedWithChunkEntity{
 
@@ -222,7 +223,7 @@ class DefaultFishingHook extends Entity implements FishingHook, NeverSavedWithCh
                     if($this->stageTicks % 2 === 0){
                         $progress = $this->stageTicks / $this->maxStageTicks;
                         $distance = (self::HOOK_WIDTH / 2) + $this->fishDistance * (1 - $progress);
-                        $newAngle = $this->fishPos->y + (M_PI / 12) * (lcg_value() - 0.5);
+                        $newAngle = $this->fishPos->y + (M_PI / 12) * ((mt_rand() / mt_getrandmax()) - 0.5);
                         $this->setFishPos(cos($newAngle) * $distance, sin($newAngle) * $distance, $newAngle);
                         $this->broadcastActorEvent(ActorEvent::FISH_HOOK_POSITION);
                     }
@@ -399,7 +400,7 @@ class DefaultFishingHook extends Entity implements FishingHook, NeverSavedWithCh
                 }
                 $this->maxStageTicks = $event->getMaxStageTicks();
                 $this->fishDistance = $event->getFishDistance();
-                $this->fishPos->y = lcg_value() * 360;
+                $this->fishPos->y = (mt_rand() / mt_getrandmax()) * 360;
                 break;
 
             case FishingHook::STAGE_BITES:

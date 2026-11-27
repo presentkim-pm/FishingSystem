@@ -23,8 +23,8 @@ namespace kim\present\system\fishing\config;
 
 use kim\present\system\fishing\session\FishingSession;
 
-use function lcg_value;
 use function mt_rand;
+use function mt_getrandmax;
 
 class DefaultFishingConfig implements FishingConfig{
 
@@ -51,7 +51,7 @@ class DefaultFishingConfig implements FishingConfig{
 
     public function getTeasesStageDistance(FishingSession $fishingSession) : float{
         $base = $this->teasesStageDistanceMax - $this->teasesStageDistanceMin;
-        return (lcg_value() * $base) + $this->teasesStageDistanceMin;
+        return ((mt_rand() / mt_getrandmax()) * $base) + $this->teasesStageDistanceMin;
     }
 
     public function getBitesStageTick(FishingSession $fishingSession) : int{

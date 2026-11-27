@@ -26,9 +26,9 @@ use pocketmine\data\bedrock\EnchantmentIdMap;
 use pocketmine\data\bedrock\EnchantmentIds;
 use pocketmine\item\Item;
 
-use function lcg_value;
 use function max;
 use function mt_rand;
+use function mt_getrandmax;
 
 class LureFishingConfig implements FishingConfig{
 
@@ -68,7 +68,7 @@ class LureFishingConfig implements FishingConfig{
 
     public function getTeasesStageDistance(FishingSession $fishingSession) : float{
         $base = $this->teasesStageDistanceMax - $this->teasesStageDistanceMin;
-        return (lcg_value() * $base) + $this->teasesStageDistanceMin;
+        return ((mt_rand() / mt_getrandmax()) * $base) + $this->teasesStageDistanceMin;
     }
 
     public function getBitesStageTick(FishingSession $fishingSession) : int{
