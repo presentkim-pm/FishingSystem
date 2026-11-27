@@ -245,7 +245,6 @@ class DefaultFishingHook extends Entity implements FishingHook, NeverSavedWithCh
                     }
                     break;
             }
-            $this->timings->stopTiming();
 
             return $hasUpdate;
         }catch(\Throwable $e){
@@ -254,6 +253,8 @@ class DefaultFishingHook extends Entity implements FishingHook, NeverSavedWithCh
             $logger->logException($e);
             $this->handleFishingCancel(FishingCancelEvent::CAUSE_BY_HOOK_ERROR);
             return false;
+        }finally{
+            $this->timings->stopTiming();
         }
     }
 
@@ -319,7 +320,7 @@ class DefaultFishingHook extends Entity implements FishingHook, NeverSavedWithCh
     public function getRealFishPos(int|float $dY = 0) : Vector3{
         return new Vector3(
             $this->location->x + $this->fishPos->x,
-            $this->getWaterSurface() - $dY,
+            ($this->getWaterSurface() ?? $this->location->y) - $dY,
             $this->location->z + $this->fishPos->z
         );
     }
@@ -503,12 +504,19 @@ class DefaultFishingHook extends Entity implements FishingHook, NeverSavedWithCh
         if(!empty($event->getRewardItems())){
             $direction = $player->getPosition()->subtractVector($this->location);
             $distance = $direction->length();
-            $motion = $direction->divide($distance);
-            $motion->y += $direction->y / $distance; // Add y motion to make the item fly up
+            if($distance > 0.0){
+                $motion = $direction->divide($distance);
+                $motion->y += $direction->y / $distance; // Add y motion to make the item fly up
+            }else{
+                $motion = Vector3::zero();
+            }
 
             $scheduler = FishingSystem::getInstance()->getScheduler();
             foreach($event->getRewardItems() as $item){
                 $itemEntity = $this->getWorld()->dropItem($this->location, $item, $motion);
+                if($itemEntity === null){ // the item is air or the drop was refused
+                    continue;
+                }
                 $itemEntity->setPickupDelay(100);
                 $scheduler->scheduleDelayedTask(
                     task: new ClosureTask(function() use ($itemEntity, $player) : void{
@@ -610,7 +618,7 @@ class DefaultFishingHook extends Entity implements FishingHook, NeverSavedWithCh
     }
 
     protected function broadcastActorEvent(int $eventId) : void{
-        $pk = ActorEventPacket::create($this->getId(), $eventId, 0);
+        $pk = ActorEventPacket::create($this->getId(), $eventId, 0, null);
         foreach($this->getViewers() as $viewer){
             $viewer->getNetworkSession()->sendDataPacket($pk);
         }

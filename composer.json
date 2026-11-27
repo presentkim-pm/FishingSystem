@@ -1,0 +1,30 @@
+{
+  "name": "presentkim/fishingsystem",
+  "description": "Provides a basic fishing system, adding a fishing hook entity and fishing events without handling results, for axolotl-pm/PocketMine-MP",
+  "type": "project",
+  "license": "proprietary",
+  "require": {
+    "php": "^8.4",
+    "presentkim/play-sound-utils": "^4.0"
+  },
+  "require-dev": {
+    "axolotl-pm/pocketmine-mp": "^5.51",
+    "phpunit/phpunit": "^12.0"
+  },
+  "autoload": {
+    "psr-4": {
+      "kim\\present\\system\\fishing\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "kim\\present\\system\\fishing\\tests\\": "tests/"
+    }
+  },
+  "scripts": {
+    "test": "phpunit"
+  },
+  "config": {
+    "sort-packages": true
+  }
+}
