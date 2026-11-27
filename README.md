@@ -1,17 +1,41 @@
+<!-- PROJECT BADGES -->
 <div align="center">
-  <h1>FishingSystem</h1>
-  <img src="assets/icon.png" alt="Logo" width="80" height="80">
-  <h3 align="center">
+
+![Version][version-badge]
+[![Stars][stars-badge]][stars-url]
+
+</div>
+
+
+<!-- PROJECT LOGO -->
+<br />
+<div align="center">
+  <img src="https://raw.githubusercontent.com/presentkim-pm/fishingsystem/main/assets/icon.png" alt="Logo" width="80" height="80">
+  <h3>FishingSystem</h3>
+  <p align="center">
     Provides a basic fishing system, adding a fishing hook entity and fishing events without handling results.
-  </h3>
+
+[Contact to me][author-discord] · [Report a bug][issues-url] · [Request a feature][issues-url]
+
+  </p>
 </div>
 
 -----
 
-## Requirements
+## Installation & Requirements
 
-- **PocketMine-MP** API 5.0.0 or higher
-- **Virion**: `presentkim-pm/play-sound-utils` 2.0.0
+- **Server**
+  - [axolotl-pm/PocketMine-MP](https://github.com/axolotl-pm/PocketMine-MP) `5.51` or higher (`plugin.yml` `api: [5.51.0]`),
+    which uses BedrockProtocol 64 (Bedrock `1.26.60`).
+  - PHP `8.4` or higher.
+- **Installation**
+  - Download `FishingSystem.phar` from [GitHub Releases][releases-url] and place it into your server's `plugins` directory.
+  - [`presentkim/play-sound-utils`](https://packagist.org/packages/presentkim/play-sound-utils) is bundled into the phar.
+- **Old versions**
+  - The version for the original [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) `5.x` (with the Poggit virion)
+    is kept on the [`legacy/pmmp-5.44`](https://github.com/presentkim-pm/fishingsystem/tree/legacy/pmmp-5.44) branch.
+- **Development**
+  - `composer install` then `composer test` runs the PHPUnit tests.
 
 -----
 
@@ -266,3 +290,21 @@ final class FishingMiniGameListener implements Listener{
     }
 }
 ```
+
+-----
+
+## License
+
+No license file is included in this repository.
+
+[author-discord]: https://discordapp.com/users/345772340279508993
+
+[version-badge]: https://img.shields.io/github/v/release/presentkim-pm/fishingsystem?display_name=tag&style=for-the-badge&label=VERSION
+
+[stars-badge]: https://img.shields.io/github/stars/presentkim-pm/fishingsystem.svg?style=for-the-badge
+
+[stars-url]: https://github.com/presentkim-pm/fishingsystem/stargazers
+
+[releases-url]: https://github.com/presentkim-pm/fishingsystem/releases
+
+[issues-url]: https://github.com/presentkim-pm/fishingsystem/issues
