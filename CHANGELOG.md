@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.1.0 (2026-12-01)
+
+### ✨ Features
+- Fishing loot table configurable in `config.yml` (`loot-table`). One group is picked by weight, then one item of the
+  group by weight, with a count range and an experience range. The default table follows the vanilla Bedrock fishing
+  loot without enchanted treasure.
+- `FishingLootTable`, `FishingLootGroup` and `FishingLootEntry` API, with `FishingSystem::getLootTable()` and
+  `setLootTable()`.
+
+### 🔄 Changes
+- New installs give the default loot on success. Config files written before `2.1.0` have no `loot-table` section and
+  keep giving nothing until it is added.
+
 ## 2.0.0 (2026-11-27)
 
 The Poggit plugin version for the original [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) 5.x is kept on the
