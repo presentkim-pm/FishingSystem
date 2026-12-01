@@ -42,7 +42,7 @@
 ## Features
 
 Provides the base mechanism for fishing, including events for stage progression and results.
-Supports basic fishing configurations for plugin users.
+Supports basic fishing configurations for plugin users, including a configurable loot table.
 Also provides API for other plugins to hook into the fishing system.
 
 -----
@@ -63,8 +63,36 @@ Configuration file: `config.yml` (generated in `plugin_data/FishingSystem/` on f
 | `stages.bites.tick.max` | int | Maximum ticks for bites stage |
 | `stages.bites.enable-auto-retry` | bool | If true, return to wait stage on miss; if false, cancel fishing |
 | `enable-rod-damage` | bool | Whether to damage the fishing rod on reel |
+| `loot-table.enabled` | bool | Whether to give the loot table below on success |
+| `loot-table.xp.min` | int | Minimum experience dropped on success |
+| `loot-table.xp.max` | int | Maximum experience dropped on success |
+| `loot-table.groups.<name>.weight` | int | Chance of the group, relative to the other groups |
+| `loot-table.groups.<name>.entries` | list | Items of the group: `item`, `weight` (default 1), `count` (number or `{min, max}`, default 1) |
 
 Default values are defined in `resources/config.yml`.
+
+### Loot table
+
+On success, one group is picked by its weight, then one entry of that group by its weight.
+The default table follows the vanilla Bedrock fishing loot (fish 85%, junk 10%, treasure 5%), without enchanted treasure.
+`item` takes the same names as the `/give` command. Invalid groups and entries are skipped with a warning on load.
+
+```yaml
+loot-table:
+  enabled: true
+  xp:
+    min: 1
+    max: 6
+  groups:
+    fish:
+      weight: 85
+      entries:
+        - { item: cod, weight: 60 }
+        - { item: salmon, weight: 25, count: { min: 1, max: 2 } }
+```
+
+- Config files written before `2.1.0` have no `loot-table` section, so they keep giving nothing until you add it.
+- Plugins that set the rewards in `FishingSuccessEvent` still override the loot table.
 
 -----
 
@@ -87,6 +115,8 @@ Main API for the fishing system. Use `FishingSystem::getInstance()` to access.
 | `getSessions(): FishingSession[]` | All active sessions indexed by XUID |
 | `getFishingConfig(): FishingConfig` | Current fishing config |
 | `setFishingConfig(FishingConfig $config): void` | Override fishing config |
+| `getLootTable(): ?FishingLootTable` | Current loot table, null when disabled |
+| `setLootTable(?FishingLootTable $lootTable): void` | Override loot table, null to give nothing |
 
 @see `FishingSession`, `FishingHook`, `FishingConfig`
 
@@ -134,6 +164,17 @@ Basic implementation of `FishingConfig`. Uses only configuration values (no ench
 Alternative implementation of `FishingConfig` that applies the Lure enchantment to the wait stage.
 Reduces wait-stage duration based on the Lure level on the fishing rod (100 ticks ≈ 5 seconds per level).
 Can be used as a drop-in replacement for `DefaultFishingConfig`.
+
+#### `FishingLootTable`
+
+Loot given on success, loaded from the `loot-table` section of `config.yml`.
+Made of `FishingLootGroup`s, each holding `FishingLootEntry`s (an item, its weight and count range).
+
+| Method | Description |
+|--------|-------------|
+| `rollItems(): Item[]` | Pick one item from the table |
+| `rollXp(): int` | Pick the experience amount |
+| `fromArray(array $data, Logger $logger): FishingLootTable` | Parse a `loot-table` config section |
 
 #### Stage flow diagram
 
@@ -192,6 +233,7 @@ Fired when fishing is successful.
   - `getDropXp(): int`
   - `setDropXp(int $xp): void`
 - Reward items and XP are automatically given to the player unless they die or leave.
+- The loot table fills the rewards at `LOWEST` priority, so listeners at any other priority can override them.
 
 #### `FishingFailureEvent`
 
