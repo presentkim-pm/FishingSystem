@@ -5,6 +5,7 @@
   "license": "proprietary",
   "require": {
     "php": "^8.4",
+    "presentkim/item-serialize-utils": "^4.1",
     "presentkim/play-sound-utils": "^4.0"
   },
   "require-dev": {

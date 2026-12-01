@@ -55,7 +55,10 @@ loot-table:
   # Each entry has:
   #   item: Item name, the same as the /give command (e.g. cod, minecraft:salmon) [string]
   #   weight: Chance relative to the other entries of the group (default 1) [int]
-  #   count: Stack size, a number or min-max (default 1) [int | {min: int, max: int}]
+  #   count: Stack size, a number or min-max (default 1) [int | "min-max" | {min: int, max: int}]
+  #   name: Custom item name (optional) [string]
+  #   lore: Lore lines (optional) [string | list<string>]
+  #   enchant: Enchantments (optional) [{name: level} | list<"name:level">]
   # Defaults follow the vanilla Bedrock fishing loot, without enchanted treasure.
   groups:
     fish:

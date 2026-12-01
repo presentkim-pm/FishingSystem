@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace kim\present\system\fishing\loot;
 
+use kim\present\utils\itemserialize\ItemSpec;
 use pocketmine\item\Item;
-use pocketmine\item\StringToItemParser;
 
 /**
  * Loot given on a successful fishing.
@@ -117,21 +117,10 @@ final readonly class FishingLootTable{
         }
     }
 
+    /** @throws \InvalidArgumentException */
     private static function parseEntry(mixed $entryData) : FishingLootEntry{
-        if(!is_array($entryData) || !is_string($entryData["item"] ?? null)){
-            throw new \InvalidArgumentException("An entry needs an \"item\" name");
-        }
-
-        $item = StringToItemParser::getInstance()->parse($entryData["item"]);
-        if($item === null){
-            throw new \InvalidArgumentException("Unknown item \"{$entryData["item"]}\"");
-        }
-
-        $count = $entryData["count"] ?? 1;
-        [$minCount, $maxCount] = is_array($count)
-            ? [(int) ($count["min"] ?? 1), (int) ($count["max"] ?? $count["min"] ?? 1)]
-            : [(int) $count, (int) $count];
-
-        return new FishingLootEntry($item, (int) ($entryData["weight"] ?? 1), $minCount, $maxCount);
+        $spec = ItemSpec::fromConfig($entryData);
+        $weight = is_array($entryData) ? (int) ($entryData["weight"] ?? 1) : 1;
+        return new FishingLootEntry($spec->getItem(), $weight, $spec->minCount, $spec->maxCount);
     }
 }
