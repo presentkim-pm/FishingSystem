@@ -26,6 +26,8 @@ use kim\present\system\fishing\config\FishingConfig;
 use kim\present\system\fishing\entity\DefaultFishingHook;
 use kim\present\system\fishing\entity\FishingHook;
 use kim\present\system\fishing\event\FishingCastEvent;
+use kim\present\system\fishing\event\result\FishingSuccessEvent;
+use kim\present\system\fishing\loot\FishingLootTable;
 use kim\present\system\fishing\session\FishingSession;
 use pocketmine\event\EventPriority;
 use pocketmine\event\player\PlayerItemUseEvent;
@@ -38,6 +40,8 @@ final class FishingSystem extends PluginBase{
     use SingletonTrait;
 
     private FishingConfig $fishingConfig;
+
+    private ?FishingLootTable $lootTable = null;
 
     /** @var FishingSession[] */
     private array $fishingSessions = [];
@@ -58,6 +62,14 @@ final class FishingSystem extends PluginBase{
             (bool) $config->getNested("stages.bites.enable-auto-retry", true),
             (bool) $config->getNested("enable-rod-damage", true)
         );
+
+        // Configs written before 2.1.0 have no loot-table section, keep giving nothing for them
+        if((bool) $config->getNested("loot-table.enabled", false)){
+            $this->lootTable = FishingLootTable::fromArray(
+                (array) $config->getNested("loot-table", []),
+                $this->getLogger()
+            );
+        }
     }
 
     protected function onEnable() : void{
@@ -97,6 +109,22 @@ final class FishingSystem extends PluginBase{
             priority: EventPriority::HIGHEST,
             plugin: $this
         );
+
+        // Run first, so other plugins can still override the rewards
+        /** @noinspection PhpUnhandledExceptionInspection */
+        $this->getServer()->getPluginManager()->registerEvent(
+            event: FishingSuccessEvent::class,
+            handler: function(FishingSuccessEvent $event) : void{
+                if($this->lootTable === null){
+                    return;
+                }
+
+                $event->setRewardItems($this->lootTable->rollItems());
+                $event->setDropXp($this->lootTable->rollXp());
+            },
+            priority: EventPriority::LOWEST,
+            plugin: $this
+        );
     }
 
     public function getFishingConfig() : FishingConfig{
@@ -105,6 +133,16 @@ final class FishingSystem extends PluginBase{
 
     public function setFishingConfig(FishingConfig $fishingConfig) : void{
         $this->fishingConfig = $fishingConfig;
+    }
+
+    /** The loot table given on fishing success, null when disabled */
+    public function getLootTable() : ?FishingLootTable{
+        return $this->lootTable;
+    }
+
+    /** Replace the loot table given on fishing success, null to give nothing */
+    public function setLootTable(?FishingLootTable $lootTable) : void{
+        $this->lootTable = $lootTable;
     }
 
     public function getSession(Player $player) : ?FishingSession{

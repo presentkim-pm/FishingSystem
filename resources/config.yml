@@ -38,3 +38,52 @@ stages:
 # Whether to enable fishing rod damage [boolean]
 # If false, the fishing rod will not be damaged.
 enable-rod-damage: true
+
+# Loot given when the player catches a fish
+loot-table:
+  # Whether to give the loot below [boolean]
+  # If false, nothing is given unless another plugin sets the rewards in FishingSuccessEvent.
+  # Plugins that set the rewards in FishingSuccessEvent still override this table.
+  enabled: true
+
+  # Experience dropped on success min-max [int]
+  xp:
+    min: 1
+    max: 6
+
+  # Loot groups. One group is picked by its weight, then one entry of the group by its weight. [map]
+  # Each entry has:
+  #   item: Item name, the same as the /give command (e.g. cod, minecraft:salmon) [string]
+  #   weight: Chance relative to the other entries of the group (default 1) [int]
+  #   count: Stack size, a number or min-max (default 1) [int | {min: int, max: int}]
+  # Defaults follow the vanilla Bedrock fishing loot, without enchanted treasure.
+  groups:
+    fish:
+      weight: 85
+      entries:
+        - { item: cod, weight: 60 }
+        - { item: salmon, weight: 25 }
+        - { item: clownfish, weight: 2 }
+        - { item: pufferfish, weight: 13 }
+    junk:
+      weight: 10
+      entries:
+        - { item: lily_pad, weight: 17 }
+        - { item: bowl, weight: 10 }
+        - { item: fishing_rod, weight: 2 }
+        - { item: leather, weight: 10 }
+        - { item: leather_boots, weight: 10 }
+        - { item: rotten_flesh, weight: 10 }
+        - { item: stick, weight: 5 }
+        - { item: string, weight: 5 }
+        - { item: potion, weight: 10 }
+        - { item: bone, weight: 10 }
+        - { item: ink_sac, weight: 1, count: 10 }
+        - { item: tripwire_hook, weight: 10 }
+    treasure:
+      weight: 5
+      entries:
+        - { item: bow, weight: 1 }
+        - { item: fishing_rod, weight: 1 }
+        - { item: name_tag, weight: 1 }
+        - { item: nautilus_shell, weight: 1 }
