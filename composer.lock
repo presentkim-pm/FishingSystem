@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "08b14acefc930b4898b6fbf1577222ac",
+    "content-hash": "c0337b8ac90750872412094ae74ae7ec",
     "packages": [
         {
             "name": "adhocore/json-comment",
@@ -964,6 +964,85 @@
             "time": "2026-12-01T21:55:57+00:00"
         },
         {
+            "name": "presentkim/kor-string-formatter",
+            "version": "2.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/presentkim-pm/kor-string-formatter.git",
+                "reference": "7805a69d0f155bee404a006c62448ea913314aab"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/presentkim-pm/kor-string-formatter/zipball/7805a69d0f155bee404a006c62448ea913314aab",
+                "reference": "7805a69d0f155bee404a006c62448ea913314aab",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^12.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "kim\\present\\formatter\\": "src/kim/present/formatter/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "Utils for formatting numbers, dates, durations and particles (josa) in Korean",
+            "support": {
+                "issues": "https://github.com/presentkim-pm/kor-string-formatter/issues",
+                "source": "https://github.com/presentkim-pm/kor-string-formatter/tree/2.1.0"
+            },
+            "time": "2026-12-01T14:48:47+00:00"
+        },
+        {
+            "name": "presentkim/libmultilingual",
+            "version": "2.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/presentkim-pm/libmultilingual.git",
+                "reference": "80b07774482b113057b20f3196cbd1941b6ea301"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/presentkim-pm/libmultilingual/zipball/80b07774482b113057b20f3196cbd1941b6ea301",
+                "reference": "80b07774482b113057b20f3196cbd1941b6ea301",
+                "shasum": ""
+            },
+            "require": {
+                "ext-mbstring": "*",
+                "php": "^8.4",
+                "pocketmine/pocketmine-mp": "^5.0",
+                "presentkim/kor-string-formatter": "^2.1"
+            },
+            "require-dev": {
+                "axolotl-pm/pocketmine-mp": "^5.51",
+                "phpunit/phpunit": "^12.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "kim\\present\\libmultilingual\\": "src/kim/present/libmultilingual/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "LGPL-3.0-or-later"
+            ],
+            "description": "Multilingual message support for axolotl-pm/PocketMine-MP plugins",
+            "support": {
+                "issues": "https://github.com/presentkim-pm/libmultilingual/issues",
+                "source": "https://github.com/presentkim-pm/libmultilingual/tree/2.1.0"
+            },
+            "time": "2026-12-01T15:04:54+00:00"
+        },
+        {
             "name": "presentkim/nbt-serializer",
             "version": "3.0.0",
             "source": {
@@ -1004,16 +1083,16 @@
         },
         {
             "name": "presentkim/play-sound-utils",
-            "version": "4.0.0",
+            "version": "4.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/presentkim-pm/play-sound-utils.git",
-                "reference": "de72af435554eee02ebb61eb09e1ce593f083189"
+                "reference": "7dceceddc4c22a562666590a484e0abebede6ea0"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/presentkim-pm/play-sound-utils/zipball/de72af435554eee02ebb61eb09e1ce593f083189",
-                "reference": "de72af435554eee02ebb61eb09e1ce593f083189",
+                "url": "https://api.github.com/repos/presentkim-pm/play-sound-utils/zipball/7dceceddc4c22a562666590a484e0abebede6ea0",
+                "reference": "7dceceddc4c22a562666590a484e0abebede6ea0",
                 "shasum": ""
             },
             "require": {
@@ -1022,6 +1101,9 @@
             },
             "require-dev": {
                 "axolotl-pm/pocketmine-mp": "^5.51",
+                "phpstan/phpstan": "^2.3",
+                "phpstan/phpstan-phpunit": "^2.1",
+                "phpstan/phpstan-strict-rules": "^2.1",
                 "phpunit/phpunit": "^12.0"
             },
             "bin": [
@@ -1040,9 +1122,9 @@
             "description": "Play any vanilla or custom sound to players in one line for axolotl-pm/PocketMine-MP",
             "support": {
                 "issues": "https://github.com/presentkim-pm/play-sound-utils/issues",
-                "source": "https://github.com/presentkim-pm/play-sound-utils/tree/4.0.0"
+                "source": "https://github.com/presentkim-pm/play-sound-utils/tree/4.2.0"
             },
-            "time": "2026-11-27T03:32:15+00:00"
+            "time": "2026-12-02T02:56:50+00:00"
         },
         {
             "name": "ramsey/collection",
