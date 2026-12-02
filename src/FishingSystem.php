@@ -21,25 +21,41 @@ declare(strict_types=1);
 
 namespace kim\present\system\fishing;
 
+use kim\present\libmultilingual\traits\MultilingualPluginTrait;
 use kim\present\system\fishing\config\DefaultFishingConfig;
 use kim\present\system\fishing\config\FishingConfig;
 use kim\present\system\fishing\entity\DefaultFishingHook;
 use kim\present\system\fishing\entity\FishingHook;
 use kim\present\system\fishing\event\FishingCastEvent;
 use kim\present\system\fishing\event\result\FishingSuccessEvent;
+use kim\present\system\fishing\feedback\ItemNames;
+use kim\present\system\fishing\loot\FishingLootResult;
 use kim\present\system\fishing\loot\FishingLootTable;
 use kim\present\system\fishing\session\FishingSession;
+use kim\present\utils\playsound\FeedbackPreferences;
+use kim\present\utils\playsound\VanillaPlaySounds;
+use pocketmine\entity\Entity;
 use pocketmine\event\EventPriority;
 use pocketmine\event\player\PlayerItemUseEvent;
 use pocketmine\item\FishingRod;
+use pocketmine\item\Item;
+use pocketmine\network\mcpe\protocol\TextPacket;
 use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\SingletonTrait;
+use pocketmine\world\particle\HappyVillagerParticle;
 
 final class FishingSystem extends PluginBase{
     use SingletonTrait;
+    use MultilingualPluginTrait;
 
     private FishingConfig $fishingConfig;
+
+    /** Whether the feedback sounds are played at all, each player can still turn them off */
+    private bool $feedbackSound = true;
+
+    /** @var \WeakMap<FishingSuccessEvent, FishingLootResult> The loot table rolls of the success events */
+    private \WeakMap $lootRolls;
 
     private ?FishingLootTable $lootTable = null;
 
@@ -49,7 +65,9 @@ final class FishingSystem extends PluginBase{
     protected function onLoad() : void{
         self::setInstance($this);
 
+        $this->lootRolls = new \WeakMap();
         $config = $this->getConfig();
+        $this->feedbackSound = (bool) $config->get("feedback-sound", true);
         $this->fishingConfig = new DefaultFishingConfig(
             (int) $config->getNested("stages.wait.tick.min", 100),
             (int) $config->getNested("stages.wait.tick.max", 600),
@@ -73,6 +91,8 @@ final class FishingSystem extends PluginBase{
     }
 
     protected function onEnable() : void{
+        FeedbackPreferences::registerCommand($this);
+
         /** @noinspection PhpUnhandledExceptionInspection */
         $this->getServer()->getPluginManager()->registerEvent(
             event: PlayerItemUseEvent::class,
@@ -119,12 +139,80 @@ final class FishingSystem extends PluginBase{
                     return;
                 }
 
-                $event->setRewardItems($this->lootTable->rollItems());
+                $roll = $this->lootTable->roll();
+                $this->lootRolls[$event] = $roll;
+                $event->setRewardItems($roll->items);
                 $event->setDropXp($this->lootTable->rollXp());
             },
             priority: EventPriority::LOWEST,
             plugin: $this
         );
+
+        // Run last, to tell the player what was caught after other plugins finished changing the rewards
+        /** @noinspection PhpUnhandledExceptionInspection */
+        $this->getServer()->getPluginManager()->registerEvent(
+            event: FishingSuccessEvent::class,
+            handler: function(FishingSuccessEvent $event) : void{
+                $items = $event->getRewardItems();
+                $roll = $this->lootRolls[$event] ?? null;
+                // The treasure feedback is only for the rewards of the loot table that nobody replaced
+                $treasure = $roll !== null && $roll->treasure && $roll->items === $items;
+                $this->announceCatch($event, $items, $treasure);
+            },
+            priority: EventPriority::MONITOR,
+            plugin: $this
+        );
+    }
+
+    /**
+     * Tells the player what was caught on the action bar in the language of the player,
+     * and plays a different sound with particles when it is a treasure.
+     *
+     * @param Item[] $items
+     */
+    private function announceCatch(FishingSuccessEvent $event, array $items, bool $treasure) : void{
+        $player = $event->getPlayer();
+        $items = array_values(array_filter($items, static fn(Item $item) : bool => !$item->isNull()));
+        if(count($items) > 0 && $player->isConnected()){
+            $this->sendCatchMessage($player, $items, $treasure);
+        }
+
+        if(!$treasure){
+            return;
+        }
+
+        $hook = $event->getFishingHook();
+        $location = $hook instanceof Entity ? $hook->getLocation() : $player->getLocation();
+        $world = $location->getWorld();
+        for($i = 0; $i < 8; ++$i){
+            $world->addParticle(
+                $location->add((mt_rand(-10, 10)) / 20, mt_rand(0, 10) / 20, (mt_rand(-10, 10)) / 20),
+                new HappyVillagerParticle(),
+                $world->getViewersForPosition($location)
+            );
+        }
+        if($this->feedbackSound){
+            VanillaPlaySounds::LEVELUP()->setVolume(0.6)->setRespectFeedbackPreferences()->send($player);
+        }
+    }
+
+    /** @param Item[] $items non-empty list */
+    private function sendCatchMessage(Player $player, array $items, bool $treasure) : void{
+        $key = $treasure ? "fishing.caught.treasure" : "fishing.caught";
+        $item = $items[0];
+        $clientKey = count($items) === 1 ? ItemNames::getClientKey($item) : null;
+        if($clientKey !== null){
+            // The client translates the name of the item into its own game language
+            $message = $this->translate($item->getCount() > 1 ? $key . ".count" : $key, ["%s", $item->getCount()], $player);
+            $player->getNetworkSession()->sendDataPacket(TextPacket::jukeboxPopup($message, [$clientKey]));
+            return;
+        }
+
+        $names = [];
+        foreach($items as $each){
+            $names[] = $each->getName() . ($each->getCount() > 1 ? " x" . $each->getCount() : "");
+        }
+        $player->sendActionBarMessage($this->translate($key, [implode(", ", $names)], $player));
     }
 
     public function getFishingConfig() : FishingConfig{
