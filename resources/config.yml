@@ -52,6 +52,11 @@ loot-table:
     max: 6
 
   # Loot groups. One group is picked by its weight, then one entry of the group by its weight. [map]
+  # A group has:
+  #   weight: Chance relative to the other groups [int]
+  #   treasure: Whether catches from this group are announced as treasure with a different sound and particles
+  #             (default true for the group named "treasure", false otherwise) [boolean]
+  #   entries: The entries of the group [list]
   # Each entry has:
   #   item: Item name, the same as the /give command (e.g. cod, minecraft:salmon) [string]
   #   weight: Chance relative to the other entries of the group (default 1) [int]
@@ -85,8 +90,13 @@ loot-table:
         - { item: tripwire_hook, weight: 10 }
     treasure:
       weight: 5
+      treasure: true
       entries:
         - { item: bow, weight: 1 }
         - { item: fishing_rod, weight: 1 }
         - { item: name_tag, weight: 1 }
         - { item: nautilus_shell, weight: 1 }
+
+# Whether to play the sounds that give feedback to the player, such as the treasure catch sound [boolean]
+# Each player can still turn them off for themselves with /feedbacksound.
+feedback-sound: true

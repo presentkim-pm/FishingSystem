@@ -35,4 +35,25 @@ final class FishingLootTableTest extends TestCase{
         self::assertLessThanOrEqual(3, $count);
         self::assertSame(0, $table->rollXp());
     }
+
+    public function testTreasureGroupIsDetected() : void{
+        $logger = new class extends \SimpleLogger{
+            public function warning($message){}
+        };
+        $table = FishingLootTable::fromArray([
+            "groups" => [
+                "fish" => ["weight" => 1, "entries" => [["item" => "cod"]]],
+                "treasure" => ["weight" => 1, "entries" => [["item" => "name_tag"]]],
+                "rare" => ["weight" => 1, "treasure" => true, "entries" => [["item" => "bow"]]],
+                "forced_off" => ["weight" => 1, "treasure" => false, "entries" => [["item" => "bone"]]]
+            ]
+        ], $logger);
+
+        self::assertSame([false, true, true, false], array_map(fn($group) => $group->treasure, $table->groups));
+        for($i = 0; $i < 20; ++$i){
+            $result = $table->roll();
+            self::assertCount(1, $result->items);
+            self::assertSame(in_array($result->items[0]->getName(), ["Name Tag", "Bow"], true), $result->treasure);
+        }
+    }
 }

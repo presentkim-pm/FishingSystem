@@ -25,10 +25,14 @@ namespace kim\present\system\fishing\loot;
 /** A group of loot entries, picked by its weight before one of its entries is picked */
 final readonly class FishingLootGroup{
 
-    /** @param FishingLootEntry[] $entries */
+    /**
+     * @param FishingLootEntry[] $entries
+     * @param bool               $treasure Whether the entries of this group are treasures (announced differently)
+     */
     public function __construct(
         public int $weight,
-        public array $entries
+        public array $entries,
+        public bool $treasure = false
     ){
         if($weight < 1){
             throw new \InvalidArgumentException("Weight must be at least 1, got $weight");

@@ -44,11 +44,17 @@ final readonly class FishingLootTable{
 
     /** @return Item[] */
     public function rollItems() : array{
+        return $this->roll()->items;
+    }
+
+    /** Roll the items and tell whether they are treasure */
+    public function roll() : FishingLootResult{
         if(count($this->groups) === 0){
-            return [];
+            return new FishingLootResult([], false);
         }
 
-        return [self::pickWeighted($this->groups)->pickEntry()->createItem()];
+        $group = self::pickWeighted($this->groups);
+        return new FishingLootResult([$group->pickEntry()->createItem()], $group->treasure);
     }
 
     public function rollXp() : int{
@@ -101,7 +107,9 @@ final readonly class FishingLootTable{
             }
 
             try{
-                $groups[] = new FishingLootGroup((int) ($groupData["weight"] ?? 1), $entries);
+                // A group named "treasure" is a treasure group unless the config says otherwise
+                $treasure = (bool) ($groupData["treasure"] ?? ((string) $groupName === "treasure"));
+                $groups[] = new FishingLootGroup((int) ($groupData["weight"] ?? 1), $entries, $treasure);
             }catch(\InvalidArgumentException $e){
                 $logger->warning("Loot group \"$groupName\" skipped: " . $e->getMessage());
             }
