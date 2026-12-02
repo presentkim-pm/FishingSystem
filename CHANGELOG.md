@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.2.0 (2026-12-02)
+
+### ✨ Features
+- The player is told what was caught on the action bar in their own language (English and Korean). Vanilla fish and
+  junk names are translated by the client.
+- Treasure catches (loot groups with `treasure: true`, by default the group named `treasure`) play a level-up sound and
+  show happy villager particles around the hook.
+- `feedback-sound` in `config.yml` turns the feedback sounds off for the whole server. Each player can set
+  `/feedbacksound [on|off|volume <0~1>]` for themselves.
+- `FishingLootTable::roll()` returns a `FishingLootResult` (items and whether they are treasure).
+
+### 🔄 Changes
+- Requires [presentkim/libmultilingual](https://github.com/presentkim-pm/libmultilingual) `^2.1` and
+  [presentkim/play-sound-utils](https://github.com/presentkim-pm/play-sound-utils) `^4.2` (bundled and shaded into the phar).
+
 ## 2.1.0 (2026-12-01)
 
 ### ✨ Features
