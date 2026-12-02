@@ -2,7 +2,7 @@
 name: FishingSystem
 main: kim\present\system\fishing\FishingSystem
 src-namespace-prefix: kim\present\system\fishing
-version: 2.1.0
+version: 2.2.0
 api: [ 5.51.0 ]
 author: PresentKim
 description: Provides a basic fishing system, adding a fishing hook entity and fishing events without handling results.
