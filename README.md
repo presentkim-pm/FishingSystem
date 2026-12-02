@@ -63,10 +63,12 @@ Configuration file: `config.yml` (generated in `plugin_data/FishingSystem/` on f
 | `stages.bites.tick.max` | int | Maximum ticks for bites stage |
 | `stages.bites.enable-auto-retry` | bool | If true, return to wait stage on miss; if false, cancel fishing |
 | `enable-rod-damage` | bool | Whether to damage the fishing rod on reel |
+| `feedback-sound` | bool | Whether to play feedback sounds such as the treasure catch sound |
 | `loot-table.enabled` | bool | Whether to give the loot table below on success |
 | `loot-table.xp.min` | int | Minimum experience dropped on success |
 | `loot-table.xp.max` | int | Maximum experience dropped on success |
 | `loot-table.groups.<name>.weight` | int | Chance of the group, relative to the other groups |
+| `loot-table.groups.<name>.treasure` | bool | Whether catches of the group are treasure (default true for the group named `treasure`) |
 | `loot-table.groups.<name>.entries` | list | Items of the group: `item`, `weight` (default 1), `count` (number or `{min, max}`, default 1) |
 
 Default values are defined in `resources/config.yml`.
@@ -93,6 +95,15 @@ loot-table:
 
 - Config files written before `2.1.0` have no `loot-table` section, so they keep giving nothing until you add it.
 - Plugins that set the rewards in `FishingSuccessEvent` still override the loot table.
+
+### Catch feedback
+
+When a fish is caught, the player is told what was caught on the action bar, in the language of the player
+(English and Korean, `resources/locale`; add a language with `resources/locale/<code>.ini`). Vanilla fish and junk
+names are translated by the client into its game language; other items use their server name.
+Catches from a treasure group also play a level-up sound and show happy villager particles around the hook.
+The sound follows the per-player setting of `/feedbacksound [on|off|volume <0~1>]`, which is shared with the other
+plugins that use play-sound-utils.
 
 -----
 
@@ -173,6 +184,7 @@ Made of `FishingLootGroup`s, each holding `FishingLootEntry`s (an item, its weig
 | Method | Description |
 |--------|-------------|
 | `rollItems(): Item[]` | Pick one item from the table |
+| `roll(): FishingLootResult` | Pick one item and tell whether it came from a treasure group |
 | `rollXp(): int` | Pick the experience amount |
 | `fromArray(array $data, Logger $logger): FishingLootTable` | Parse a `loot-table` config section |
 
